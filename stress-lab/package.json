@@ -1,0 +1,22 @@
+{
+  "name": "@sga/stress-lab",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SGA Stress Lab: ejecuta escenarios k6 predefinidos, simula fallos y entrega m\u00e9tricas reales",
+  "main": "dist/main.js",
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/main.js"
+  },
+  "dependencies": {
+    "@sga/common": "1.0.0",
+    "@sga/database": "1.0.0",
+    "@nestjs/common": "^11.2.12",
+    "@nestjs/core": "^11.2.12",
+    "@nestjs/swagger": "^11.4.8",
+    "undici": "^7.30.5"
+  },
+  "devDependencies": {
+    "typescript": "5.9.3"
+  }
+}

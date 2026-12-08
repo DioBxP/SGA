@@ -1,0 +1,147 @@
+{
+  "suite": "concurrencia",
+  "at": "2026-12-07T20:01:06.339Z",
+  "results": [
+    {
+      "name": "A. Monolito: sesiones aceptadas desde 5 dispositivos",
+      "ok": true,
+      "note": true,
+      "details": {
+        "200": 5
+      }
+    },
+    {
+      "name": "A. Monolito: matrículas resultantes del mismo estudiante",
+      "ok": true,
+      "note": true,
+      "details": {
+        "matriculas": 3,
+        "respuestas": {
+          "201": 3,
+          "YA_MATRICULADO": 2
+        }
+      }
+    },
+    {
+      "name": "B. Monolito: intentos con sobrecupo en 20 intentos",
+      "ok": true,
+      "note": true,
+      "details": {
+        "intentosConSobrecupo": 18,
+        "ganadores": 69
+      }
+    },
+    {
+      "name": "C. Monolito: doble clic",
+      "ok": true,
+      "note": true,
+      "details": {
+        "matriculas": 9,
+        "respuestas": {
+          "201": 9,
+          "YA_MATRICULADO": 1
+        }
+      }
+    },
+    {
+      "name": "A. Autenticación limita las sesiones activas (máx. 2)",
+      "ok": true,
+      "details": {
+        "200": 2,
+        "MAX_SESIONES": 3
+      }
+    },
+    {
+      "name": "A. Una única matrícula válida con 5 solicitudes simultáneas",
+      "ok": true,
+      "details": {
+        "matriculas": 1,
+        "respuestas": {
+          "201": 1,
+          "YA_MATRICULADO": 2,
+          "MATRICULA_EN_OTRO_DISPOSITIVO": 3
+        }
+      }
+    },
+    {
+      "name": "B. Último cupo: nunca más de un ganador en 20 intentos",
+      "ok": true,
+      "details": {
+        "intentosConSobrecupo": 0,
+        "ganadores": 20
+      }
+    },
+    {
+      "name": "C. Doble clic: un solo registro",
+      "ok": true,
+      "details": {
+        "201": 1,
+        "REPETICION": 9
+      }
+    },
+    {
+      "name": "C. Las repeticiones reciben la respuesta original (sin error)",
+      "ok": true,
+      "details": {
+        "201": 1,
+        "REPETICION": 9
+      }
+    },
+    {
+      "name": "D. Conexiones cortadas durante la ráfaga",
+      "ok": true,
+      "note": true,
+      "details": {
+        "conexionesTerminadas": 10,
+        "respuestas": {
+          "201": 35,
+          "503": 5
+        }
+      }
+    },
+    {
+      "name": "D. Sin cupos perdidos ni matrículas huérfanas tras el fallo",
+      "ok": true,
+      "details": {
+        "contadoresInconsistentes": 0,
+        "sobrecupos": 0
+      }
+    },
+    {
+      "name": "D. Los fallos se informan como error técnico (5xx), nunca como éxito falso",
+      "ok": true,
+      "details": {
+        "201": 35,
+        "503": 5
+      }
+    },
+    {
+      "name": "E. Ráfaga de 400 matrículas",
+      "ok": true,
+      "note": true,
+      "details": {
+        "segundos": 4.181,
+        "respuestas": {
+          "201": 242,
+          "409": 158
+        }
+      }
+    },
+    {
+      "name": "E. Ningún error 500 no controlado",
+      "ok": true,
+      "details": {
+        "201": 242,
+        "409": 158
+      }
+    },
+    {
+      "name": "E. Sin sobrecupos ni duplicados bajo saturación",
+      "ok": true,
+      "details": {
+        "sobrecupos": 0,
+        "duplicados": 0
+      }
+    }
+  ]
+}

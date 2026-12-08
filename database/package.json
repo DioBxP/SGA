@@ -1,0 +1,14 @@
+{
+  "name": "@sga/database",
+  "version": "1.0.0",
+  "private": true,
+  "main": "index.js",
+  "description": "Esquemas, datos de demostración y migración por dominio (Strangler Fig)",
+  "scripts": {
+    "seed": "node seed/seed.js"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "pg": "^8.23.1"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "name": "sga-uleam-2",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SGA 2.0 ULEAM - Migración progresiva (Strangler Fig) de un SGA monolítico a microservicios. Prototipo académico no oficial.",
+  "workspaces": [
+    "libs/common",
+    "database",
+    "legacy-monolith",
+    "services/*",
+    "api-gateway",
+    "stress-lab"
+  ],
+  "scripts": {
+    "build": "npm run build -w @sga/common && npm run build --workspaces --if-present --include-workspace-root=false",
+    "seed": "node database/seed/seed.js",
+    "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:concurrency": "node tests/integration/concurrency.test.mjs",
+    "test:migration": "node tests/integration/migration.test.mjs",
+    "test:faults": "node tests/integration/fault-isolation.test.mjs",
+    "test:security": "node tests/integration/security.test.mjs",
+    "test:contracts": "node tests/integration/contracts.test.mjs",
+    "test:all": "npm run test:unit && npm run test:contracts && npm run test:security && npm run test:concurrency && npm run test:migration && npm run test:faults",
+    "local:start": "bash scripts/local-start.sh",
+    "local:stop": "bash scripts/local-stop.sh"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}

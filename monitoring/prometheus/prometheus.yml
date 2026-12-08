@@ -1,0 +1,37 @@
+# Prometheus: recoge métricas REALES de cada contenedor cada 5 s.
+global:
+  scrape_interval: 5s
+  evaluation_interval: 5s
+
+scrape_configs:
+  - job_name: sga-gateway
+    static_configs: [{ targets: ["api-gateway:8080"], labels: { component: gateway } }]
+  - job_name: sga-legacy
+    static_configs: [{ targets: ["legacy:4000"], labels: { component: monolito } }]
+  - job_name: sga-services
+    static_configs:
+      - targets:
+          - auth:3001
+          - students:3002
+          - academic:3003
+          - enrollment-1:3004
+          - enrollment-2:3004
+          - enrollment-3:3004
+          - grades:3005
+          - promotion:3006
+          - welfare:3007
+          - scholarships:3008
+          - gym:3009
+          - notifications:3010
+        labels: { component: microservicio }
+  - job_name: sga-stress-lab
+    static_configs: [{ targets: ["stress-lab:3100"] }]
+  - job_name: postgres
+    static_configs: [{ targets: ["postgres-exporter:9187"] }]
+  - job_name: redis
+    static_configs: [{ targets: ["redis-exporter:9121"] }]
+  - job_name: rabbitmq
+    static_configs: [{ targets: ["rabbitmq:15692"] }]
+  - job_name: cadvisor
+    static_configs: [{ targets: ["cadvisor:8080"] }]
+# k6 envía sus métricas por remote-write (--web.enable-remote-write-receiver)

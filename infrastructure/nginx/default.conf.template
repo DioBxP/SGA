@@ -1,0 +1,71 @@
+# NGINX: entrada única del SGA 2.0 (borde). La plantilla se procesa con envsubst al arrancar.
+# Rate limiting por IP en el borde; el gateway aplica además un límite por usuario.
+
+# El Stress Lab simula miles de estudiantes desde UNA sola IP. Con su llave queda fuera del
+# límite por IP (como si cada estudiante viniera de su propia red); el límite por usuario sigue.
+# Si LAB_BYPASS_KEY quedara vacía, NGINX no arranca (clave "" duplicada): falla segura.
+# Admite la clave hexadecimal de 64 caracteres del Stress Lab.
+map_hash_bucket_size 128;
+
+map $http_x_sga_lab_key $edge_key {
+    ""                  $binary_remote_addr;
+    "${LAB_BYPASS_KEY}" "";
+    default             $binary_remote_addr;
+}
+
+limit_req_zone $edge_key zone=login:10m rate=10r/s;
+limit_req_zone $edge_key zone=api:10m  rate=300r/s;
+limit_req_status 429;
+
+upstream gateway  { server api-gateway:8080; keepalive 128; }
+upstream lab      { server stress-lab:3100;  keepalive 16; }
+
+server {
+    listen 80;
+    server_name _;
+    client_max_body_size 1m;
+
+    proxy_http_version 1.1;
+    proxy_set_header Connection "";
+    proxy_set_header Host $host;
+    proxy_set_header X-Real-IP $remote_addr;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header X-Request-Id $request_id;
+
+    # Inicio de sesión: límite estricto contra fuerza bruta
+    location = /api/auth/login {
+        limit_req zone=login burst=50 nodelay;
+        proxy_pass http://gateway;
+    }
+
+    # Stress Lab (solo infra_admin; el backend valida el token)
+    location /api/lab/ {
+        proxy_pass http://lab/lab/;
+        proxy_read_timeout 300s;
+    }
+
+    # Dominios del SGA -> API Gateway (Strangler Fig)
+    location /api/ {
+        limit_req zone=api burst=600 nodelay;
+        proxy_connect_timeout 3s;
+        proxy_read_timeout 30s;
+        proxy_pass http://gateway;
+    }
+
+    location /docs/  { proxy_pass http://gateway; }
+    location = /health { proxy_pass http://gateway; }
+
+    location /grafana/ {
+        proxy_set_header Host $host;
+        proxy_pass http://grafana:3000;
+    }
+
+    # Frontend (SPA)
+    location / {
+        root /usr/share/nginx/html;
+        try_files $uri /index.html;
+        add_header X-Frame-Options SAMEORIGIN;
+        add_header X-Content-Type-Options nosniff;
+        add_header Referrer-Policy strict-origin-when-cross-origin;
+    }
+}

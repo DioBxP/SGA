@@ -1,0 +1,15 @@
+{
+  "name": "@sga/svc-enrollment",
+  "version": "1.0.0",
+  "private": true,
+  "main": "dist/main.js",
+  "scripts": { "build": "tsc -p tsconfig.json", "start": "node dist/main.js" },
+  "dependencies": {
+    "@nestjs/common": "^11.2.12",
+    "@nestjs/core": "^11.2.12",
+    "@nestjs/swagger": "^11.4.8",
+    "@sga/common": "1.0.0",
+    "@sga/database": "1.0.0"
+  },
+  "devDependencies": { "typescript": "5.9.3" }
+}

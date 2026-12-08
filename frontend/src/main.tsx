@@ -1,0 +1,78 @@
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import './index.css';
+import { session } from '@/lib/api';
+import Layout from '@/components/Layout';
+import Login from '@/pages/Login';
+import { StudentDashboard, EnrollmentPage, GradesPage, ScholarshipsPage, AppointmentsPage, GymPage, NotificationsPage, SessionsPage } from '@/pages/Student';
+import { TeacherPage, EnrollmentStatusPage, StudentsAdminPage, SectionsAdminPage, PromotionAdminPage, ScholarshipReviewPage, WelfareAgendaPage } from '@/pages/Staff';
+import { ArchitecturePage, MigrationPage, StressLabPage, ComparisonPage, MonitoringPage, FaultsPage, EventsPage, SecurityPage } from '@/pages/Infra';
+
+function Protected() {
+  return session.token ? <Layout /> : <Navigate to="/login" replace />;
+}
+
+function RoleRoutes() {
+  const role = session.user?.role;
+  if (role === 'student') {
+    return (
+      <>
+        <Route index element={<StudentDashboard />} />
+        <Route path="matricula" element={<EnrollmentPage />} />
+        <Route path="notas" element={<GradesPage />} />
+        <Route path="becas" element={<ScholarshipsPage />} />
+        <Route path="citas" element={<AppointmentsPage />} />
+        <Route path="gimnasio" element={<GymPage />} />
+        <Route path="notificaciones" element={<NotificationsPage />} />
+        <Route path="sesiones" element={<SessionsPage />} />
+      </>
+    );
+  }
+  if (role === 'teacher') return <Route index element={<TeacherPage />} />;
+  if (role === 'academic_admin') {
+    return (
+      <>
+        <Route index element={<EnrollmentStatusPage />} />
+        <Route path="estudiantes" element={<StudentsAdminPage />} />
+        <Route path="paralelos" element={<SectionsAdminPage />} />
+        <Route path="promocion" element={<PromotionAdminPage />} />
+        <Route path="becas-revision" element={<ScholarshipReviewPage />} />
+      </>
+    );
+  }
+  if (role === 'welfare_staff') {
+    return (
+      <>
+        <Route index element={<WelfareAgendaPage />} />
+        <Route path="becas-revision" element={<ScholarshipReviewPage />} />
+      </>
+    );
+  }
+  return (
+    <>
+      <Route index element={<ArchitecturePage />} />
+      <Route path="migracion" element={<MigrationPage />} />
+      <Route path="stress-lab" element={<StressLabPage />} />
+      <Route path="comparacion" element={<ComparisonPage />} />
+      <Route path="monitoreo" element={<MonitoringPage />} />
+      <Route path="fallos" element={<FaultsPage />} />
+      <Route path="eventos" element={<EventsPage />} />
+      <Route path="seguridad" element={<SecurityPage />} />
+    </>
+  );
+}
+
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <BrowserRouter>
+      <Routes>
+        <Route path="/login" element={<Login />} />
+        <Route path="/" element={<Protected />}>
+          {RoleRoutes()}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  </StrictMode>,
+);

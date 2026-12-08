@@ -1,0 +1,109 @@
+{
+  "suite": "migracion",
+  "at": "2026-12-07T20:01:25.373Z",
+  "results": [
+    {
+      "name": "Matrícula no se puede migrar antes que sus dependencias",
+      "ok": true,
+      "details": [
+        "students",
+        "academic",
+        "grades",
+        "auth",
+        "notifications"
+      ]
+    },
+    {
+      "name": "Antes de migrar, Gimnasio responde desde el monolito",
+      "ok": true
+    },
+    {
+      "name": "Migración de Gimnasio verificada (conteos y huellas iguales)",
+      "ok": true,
+      "details": [
+        {
+          "table": "gym_slots",
+          "legacy": 420,
+          "nuevo": 420,
+          "countsMatch": true,
+          "checksumMatch": true
+        },
+        {
+          "table": "gym_reservations",
+          "legacy": 200,
+          "nuevo": 200,
+          "countsMatch": true,
+          "checksumMatch": true
+        }
+      ]
+    },
+    {
+      "name": "Duración de la migración (incluye 3 s de drenaje)",
+      "ok": true,
+      "note": true,
+      "details": "3085 ms"
+    },
+    {
+      "name": "Después de migrar, Gimnasio responde desde el servicio nuevo",
+      "ok": true
+    },
+    {
+      "name": "Reserva creada en el servicio nuevo",
+      "ok": true
+    },
+    {
+      "name": "El monolito rechaza escrituras de un dominio migrado",
+      "ok": true,
+      "details": "DOMINIO_MIGRADO"
+    },
+    {
+      "name": "Coexistencia: Matrícula sigue respondiendo desde el monolito",
+      "ok": true
+    },
+    {
+      "name": "Reversión completada",
+      "ok": true,
+      "details": {
+        "gym_slots": 420,
+        "gym_reservations": 201
+      }
+    },
+    {
+      "name": "La reserva hecha en el servicio nuevo se conserva tras revertir",
+      "ok": true
+    },
+    {
+      "name": "Tras revertir, monolito y servicio coinciden",
+      "ok": true,
+      "details": [
+        {
+          "table": "gym_slots",
+          "legacy": 420,
+          "nuevo": 420,
+          "countsMatch": true,
+          "checksumMatch": true
+        },
+        {
+          "table": "gym_reservations",
+          "legacy": 201,
+          "nuevo": 201,
+          "countsMatch": true,
+          "checksumMatch": true
+        }
+      ]
+    },
+    {
+      "name": "Calificaciones migra una vez migradas sus dependencias",
+      "ok": true,
+      "details": true
+    },
+    {
+      "name": "No se puede revertir Estudiantes mientras Calificaciones (que depende de él) está migrado",
+      "ok": true
+    },
+    {
+      "name": "Estado final: todo de vuelta en el monolito",
+      "ok": true
+    }
+  ]
+}

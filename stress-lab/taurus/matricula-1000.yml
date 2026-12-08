@@ -1,0 +1,31 @@
+# Taurus (bzt) ejecutando el MISMO escenario k6 del Stress Lab con 1000 estudiantes.
+# Instalar: pip install bzt   ·   Ejecutar desde la raíz del repo: bzt stress-lab/taurus/matricula-1000.yml
+# Taurus envuelve a k6: traduce concurrency -> --vus y hold-for -> --duration (carga constante).
+execution:
+- executor: k6
+  concurrency: 1000
+  hold-for: 2m
+  scenario: matricula
+
+scenarios:
+  matricula:
+    script: ../k6/sga.js
+
+settings:
+  env:
+    BASE_URL: http://localhost
+    AUTH_URL: http://localhost
+    LAB_BYPASS_KEY: cambie-esta-llave-del-laboratorio   # use el mismo valor de .env
+    VUS: "1000"
+    OPERATION: enrollment
+    PASSWORD: Uleam2027!
+
+reporting:
+- module: final-stats
+  summary: true
+  percentiles: true
+  test-duration: true
+- module: passfail
+  criteria:
+  - p95>2s for 30s, continue as failed
+  - fail>5% for 30s, continue as failed

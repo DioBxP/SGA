@@ -1,0 +1,2956 @@
+{
+ "id": "fa9ce299-653f-4ead-9241-e62e51ff691d",
+ "scenario": "load/enrollment",
+ "params": {
+  "vus": 500,
+  "label": "comparacion 7cb29527-97ef-4472-82a2-da1864842b1d",
+  "rampS": 15,
+  "engine": "native",
+  "profile": "load",
+  "durationS": 45,
+  "operation": "enrollment",
+  "resetData": true,
+  "chaosTarget": null,
+  "architecture": "microservices"
+ },
+ "architecture": "microservices",
+ "status": "COMPLETADA",
+ "requestedBy": "infra",
+ "startedAt": "2026-12-07T20:07:16.563Z",
+ "finishedAt": "2026-12-07T20:09:03.111Z",
+ "summary": {
+  "rps": 266.8,
+  "setup": {
+   "failed": 0,
+   "logins": 500,
+   "seconds": 43.877
+  },
+  "byCode": {},
+  "engine": "native",
+  "vusMax": 500,
+  "byStatus": {
+   "200": 13394,
+   "201": 3265
+  },
+  "outcomes": {
+   "ok": 5672,
+   "replay": 0,
+   "business": 0,
+   "technical": 0,
+   "rateLimited": 0
+  },
+  "requests": 16659,
+  "errorRate": 0,
+  "latencyMs": {
+   "avg": 915.5,
+   "max": 2116.3,
+   "min": 6.3,
+   "p50": 946.3,
+   "p90": 1240.9,
+   "p95": 1357,
+   "p99": 1739.4
+  },
+  "byOperation": {
+   "offer": {
+    "p50": 945,
+    "p95": 1354.5,
+    "p99": 1741.4,
+    "count": 10987
+   },
+   "cancel": {
+    "p50": 952.3,
+    "p95": 1371,
+    "p99": 1757.4,
+    "count": 2407
+   },
+   "enroll": {
+    "p50": 944.2,
+    "p95": 1359.5,
+    "p99": 1688.2,
+    "count": 3265
+   }
+  },
+  "elapsedSeconds": 62.4
+ },
+ "timeseries": [
+  {
+   "t": 2,
+   "p50": null,
+   "p95": null,
+   "p99": null,
+   "rps": null,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": null,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": null,
+     "queued": 0,
+     "inflight": 40,
+     "poolWaiting": 20
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": null,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": null,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": null,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": null,
+   "status4xx": null,
+   "rateLimited": null,
+   "dbConnections": 51
+  },
+  {
+   "t": 4,
+   "p50": 3269.2,
+   "p95": 4826.9,
+   "p99": 4965.4,
+   "rps": 7.5,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 45,
+     "poolWaiting": 34
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 41
+  },
+  {
+   "t": 6,
+   "p50": 5666.7,
+   "p95": 9566.7,
+   "p99": 9913.3,
+   "rps": 13,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 47,
+     "poolWaiting": 36
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 41
+  },
+  {
+   "t": 8,
+   "p50": 6000,
+   "p95": 9600,
+   "p99": 9920,
+   "rps": 8,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 47,
+     "poolWaiting": 38
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 41
+  },
+  {
+   "t": 10,
+   "p50": 3740,
+   "p95": 8187.5,
+   "p99": 9637.5,
+   "rps": 14.5,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 44,
+     "poolWaiting": 38
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 41
+  },
+  {
+   "t": 12,
+   "p50": 3500,
+   "p95": 4850,
+   "p99": 4970,
+   "rps": 9.5,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 47,
+     "poolWaiting": 38
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 41
+  },
+  {
+   "t": 14,
+   "p50": 3500,
+   "p95": 4850,
+   "p99": 4970,
+   "rps": 13,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 46,
+     "poolWaiting": 38
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 41
+  },
+  {
+   "t": 16,
+   "p50": 3500,
+   "p95": 4850,
+   "p99": 4970,
+   "rps": 11.5,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 47,
+     "poolWaiting": 37
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 41
+  },
+  {
+   "t": 18,
+   "p50": 3500,
+   "p95": 4850,
+   "p99": 4970,
+   "rps": 13,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 47,
+     "poolWaiting": 35
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 41
+  },
+  {
+   "t": 20,
+   "p50": 3500,
+   "p95": 4850,
+   "p99": 4970,
+   "rps": 10.5,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 47,
+     "poolWaiting": 35
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 41
+  },
+  {
+   "t": 22,
+   "p50": 3500,
+   "p95": 4850,
+   "p99": 4970,
+   "rps": 11.4,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 46,
+     "poolWaiting": 41
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 41
+  },
+  {
+   "t": 24,
+   "p50": 3500,
+   "p95": 4850,
+   "p99": 4970,
+   "rps": 10,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 48,
+     "poolWaiting": 40
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 23
+  },
+  {
+   "t": 26,
+   "p50": 3500,
+   "p95": 4850,
+   "p99": 4970,
+   "rps": 12,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 48,
+     "poolWaiting": 37
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 23
+  },
+  {
+   "t": 28,
+   "p50": 3500,
+   "p95": 4850,
+   "p99": 4970,
+   "rps": 10.5,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 49,
+     "poolWaiting": 36
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 23
+  },
+  {
+   "t": 30,
+   "p50": 3500,
+   "p95": 4850,
+   "p99": 4970,
+   "rps": 12,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 48,
+     "poolWaiting": 35
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 23
+  },
+  {
+   "t": 32,
+   "p50": 3500,
+   "p95": 4850,
+   "p99": 4970,
+   "rps": 9.5,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 48,
+     "poolWaiting": 37
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 23
+  },
+  {
+   "t": 34,
+   "p50": 3500,
+   "p95": 4850,
+   "p99": 4970,
+   "rps": 13.5,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 48,
+     "poolWaiting": 37
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 23
+  },
+  {
+   "t": 36,
+   "p50": 3500,
+   "p95": 4850,
+   "p99": 4970,
+   "rps": 11.5,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 46,
+     "poolWaiting": 37
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 23
+  },
+  {
+   "t": 38,
+   "p50": 3500,
+   "p95": 4850,
+   "p99": 4970,
+   "rps": 11.5,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 46,
+     "poolWaiting": 35
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 23
+  },
+  {
+   "t": 40,
+   "p50": 3500,
+   "p95": 4850,
+   "p99": 4970,
+   "rps": 10,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 49,
+     "poolWaiting": 33
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 23
+  },
+  {
+   "t": 42,
+   "p50": 3500,
+   "p95": 4850,
+   "p99": 4970,
+   "rps": 12.5,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 41,
+     "poolWaiting": 38
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 23
+  },
+  {
+   "t": 44,
+   "p50": 3539.5,
+   "p95": 6416.7,
+   "p99": 9283.3,
+   "rps": 21.5,
+   "vus": 1,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 26
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 23
+  },
+  {
+   "t": 46,
+   "p50": 107.5,
+   "p95": 235.8,
+   "p99": 247.2,
+   "rps": 38,
+   "vus": 67,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 11,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 11,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 74
+  },
+  {
+   "t": 48,
+   "p50": 50.3,
+   "p95": 216.9,
+   "p99": 243.4,
+   "rps": 163.5,
+   "vus": 134,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 5,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 18,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 78
+  },
+  {
+   "t": 50,
+   "p50": 96.4,
+   "p95": 287.1,
+   "p99": 457.4,
+   "rps": 238.3,
+   "vus": 202,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 78
+  },
+  {
+   "t": 52,
+   "p50": 139,
+   "p95": 394.9,
+   "p99": 479,
+   "rps": 212.9,
+   "vus": 270,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 7,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 7,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 78
+  },
+  {
+   "t": 54,
+   "p50": 210.8,
+   "p95": 483.6,
+   "p99": 808.4,
+   "rps": 305.1,
+   "vus": 304,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 6,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 5,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 78
+  },
+  {
+   "t": 56,
+   "p50": 324.1,
+   "p95": 895,
+   "p99": 979,
+   "rps": 260.1,
+   "vus": 372,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 6,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 7,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 78
+  },
+  {
+   "t": 58,
+   "p50": 569.3,
+   "p95": 956.9,
+   "p99": 991.4,
+   "rps": 285.9,
+   "vus": 444,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 6,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 7,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 78
+  },
+  {
+   "t": 60,
+   "p50": 213.9,
+   "p95": 863.5,
+   "p99": 972.7,
+   "rps": 353.2,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 9,
+     "poolWaiting": 1
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 9,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 78
+  },
+  {
+   "t": 62,
+   "p50": 72.3,
+   "p95": 235.6,
+   "p99": 370.5,
+   "rps": 258.9,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 6,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 9,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 78
+  },
+  {
+   "t": 64,
+   "p50": 99.6,
+   "p95": 355.6,
+   "p99": 471.1,
+   "rps": 294.4,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 15,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 10,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 78
+  },
+  {
+   "t": 66,
+   "p50": 169.8,
+   "p95": 438,
+   "p99": 487.6,
+   "rps": 297.5,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 7,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 6,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 78
+  },
+  {
+   "t": 68,
+   "p50": 571.9,
+   "p95": 957.2,
+   "p99": 991.4,
+   "rps": 136.6,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 7,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 8,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 79
+  },
+  {
+   "t": 70,
+   "p50": 662.6,
+   "p95": 1761.4,
+   "p99": 1952.3,
+   "rps": 350.4,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 21
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 18,
+     "poolWaiting": 1
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 7,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 78
+  },
+  {
+   "t": 72,
+   "p50": 223.2,
+   "p95": 914.4,
+   "p99": 982.9,
+   "rps": 351.8,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 21
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 7,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 6,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 78
+  },
+  {
+   "t": 74,
+   "p50": 321.7,
+   "p95": 740.2,
+   "p99": 948,
+   "rps": 245.7,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 9,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 8,
+     "poolWaiting": 1
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 69
+  },
+  {
+   "t": 76,
+   "p50": 112.4,
+   "p95": 461.6,
+   "p99": 494,
+   "rps": 397.5,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 6,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 5,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 69
+  },
+  {
+   "t": 78,
+   "p50": 88.8,
+   "p95": 430.4,
+   "p99": 486.1,
+   "rps": 215.2,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 9,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 6,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 69
+  },
+  {
+   "t": 80,
+   "p50": 122.1,
+   "p95": 869.8,
+   "p99": 974,
+   "rps": 285.9,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 1,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 69
+  },
+  {
+   "t": 82,
+   "p50": 81.7,
+   "p95": 256,
+   "p99": 451.2,
+   "rps": 224.1,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 6,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 10,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 70
+  },
+  {
+   "t": 84,
+   "p50": 103.6,
+   "p95": 857,
+   "p99": 971.4,
+   "rps": 377.3,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 8,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 1,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 69
+  },
+  {
+   "t": 86,
+   "p50": 81.1,
+   "p95": 233.4,
+   "p99": 248.2,
+   "rps": 293.2,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 2,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 8,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 69
+  },
+  {
+   "t": 88,
+   "p50": 59,
+   "p95": 291,
+   "p99": 458.2,
+   "rps": 313.2,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 10,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 6,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 69
+  },
+  {
+   "t": 91,
+   "p50": 135.4,
+   "p95": 377.1,
+   "p99": 475.4,
+   "rps": 342.7,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 1,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 1,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 69
+  },
+  {
+   "t": 93,
+   "p50": 81.6,
+   "p95": 379.3,
+   "p99": 475.9,
+   "rps": 262,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 3,
+     "poolWaiting": 9
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 1,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 69
+  },
+  {
+   "t": 95,
+   "p50": 126.1,
+   "p95": 452.3,
+   "p99": 490.5,
+   "rps": 154.4,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 7,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 6,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 70
+  },
+  {
+   "t": 97,
+   "p50": 241.1,
+   "p95": 930.5,
+   "p99": 986.1,
+   "rps": 420,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 6,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 6,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 70
+  },
+  {
+   "t": 99,
+   "p50": 136.4,
+   "p95": 243.2,
+   "p99": 383.6,
+   "rps": 325,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 2,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 2,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 69
+  },
+  {
+   "t": 101,
+   "p50": 52.3,
+   "p95": 226.1,
+   "p99": 247.4,
+   "rps": 286.9,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 9,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 7,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 69
+  },
+  {
+   "t": 103,
+   "p50": 179.4,
+   "p95": 475.2,
+   "p99": 753,
+   "rps": 247,
+   "vus": 500,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 8,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 8,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 70
+  },
+  {
+   "t": 105,
+   "p50": 283.8,
+   "p95": 622,
+   "p99": 924.4,
+   "rps": 310,
+   "vus": 344,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 21
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 2,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 2,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 69
+  },
+  {
+   "t": 106,
+   "p50": 27.1,
+   "p95": 47.7,
+   "p99": 49.5,
+   "rps": 6,
+   "vus": 0,
+   "services": {
+    "gym": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "auth": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "legacy": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 21
+    },
+    "enrollment-1": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    },
+    "enrollment-2": {
+     "up": true,
+     "rssMb": 0,
+     "cpuPct": 0,
+     "queued": 0,
+     "inflight": 0,
+     "poolWaiting": 0
+    }
+   },
+   "errors5xx": 0,
+   "status4xx": 0,
+   "rateLimited": 0,
+   "dbConnections": 69
+  }
+ ],
+ "verification": {
+  "nuevo": {
+   "confirmed": 858,
+   "duplicates": 0,
+   "counterMismatches": 0,
+   "overbookedSections": 0
+  },
+  "legacy": {
+   "confirmed": 0,
+   "duplicates": 0,
+   "oversoldSeats": 0,
+   "overbookedSections": 0
+  },
+  "period": "2027-1"
+ },
+ "logTail": "",
+ "error": null
+}

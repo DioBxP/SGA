@@ -1,0 +1,77 @@
+{
+  "suite": "seguridad",
+  "at": "2026-12-07T20:01:26.745Z",
+  "results": [
+    {
+      "name": "Sin token: 401",
+      "ok": true
+    },
+    {
+      "name": "Token alterado: 401",
+      "ok": true
+    },
+    {
+      "name": "Estudiante no accede a la administración del gateway: 403",
+      "ok": true
+    },
+    {
+      "name": "Estudiante no ve el perfil de otro estudiante: 403",
+      "ok": true
+    },
+    {
+      "name": "Estudiante no ve notas clínicas: 403",
+      "ok": true
+    },
+    {
+      "name": "Estudiante no modifica calificaciones: 403",
+      "ok": true
+    },
+    {
+      "name": "Estudiante no usa el Stress Lab: 403",
+      "ok": true
+    },
+    {
+      "name": "Inyección SQL en búsqueda: consulta parametrizada, sin error ni fuga",
+      "ok": true,
+      "details": 0
+    },
+    {
+      "name": "Entrada inválida: 400 con mensaje claro",
+      "ok": true
+    },
+    {
+      "name": "Clave de idempotencia con formato inválido: 400",
+      "ok": true
+    },
+    {
+      "name": "Bloqueo temporal tras 5 intentos fallidos (429), aun con la contraseña correcta",
+      "ok": true,
+      "details": {
+        "intentos": [
+          401,
+          401,
+          401,
+          401,
+          401,
+          429
+        ],
+        "despues": 429
+      }
+    },
+    {
+      "name": "Una sesión revocada deja de funcionar al instante",
+      "ok": true
+    },
+    {
+      "name": "Rate limit por usuario: más de 20 escrituras en 10 s reciben 429",
+      "ok": true,
+      "details": {
+        "respuestas429": 10
+      }
+    },
+    {
+      "name": "El gateway no expone X-Powered-By",
+      "ok": true
+    }
+  ]
+}

@@ -1,0 +1,172 @@
+{
+  "suite": "contratos",
+  "at": "2026-12-07T20:22:45.261Z",
+  "results": [
+    {
+      "name": "auth/login: mismas claves de primer nivel",
+      "ok": true,
+      "details": [
+        "issuer",
+        "session",
+        "token",
+        "user"
+      ]
+    },
+    {
+      "name": "auth/login: mismas claves de usuario",
+      "ok": true,
+      "details": [
+        "fullName",
+        "id",
+        "role",
+        "studentId",
+        "teacherId",
+        "username"
+      ]
+    },
+    {
+      "name": "GET /enrollment/offer: ambos 200 y contrato compatible",
+      "ok": true,
+      "details": {
+        "estados": [
+          200,
+          200
+        ],
+        "faltanArriba": [],
+        "faltanEnItems": []
+      }
+    },
+    {
+      "name": "GET /enrollment/mine: ambos 200 y contrato compatible",
+      "ok": true,
+      "details": {
+        "estados": [
+          200,
+          200
+        ],
+        "faltanArriba": [],
+        "faltanEnItems": []
+      }
+    },
+    {
+      "name": "GET /grades/mine: ambos 200 y contrato compatible",
+      "ok": true,
+      "details": {
+        "estados": [
+          200,
+          200
+        ],
+        "faltanArriba": [],
+        "faltanEnItems": []
+      }
+    },
+    {
+      "name": "GET /grades/students/51/summary: ambos 200 y contrato compatible",
+      "ok": true,
+      "details": {
+        "estados": [
+          200,
+          200
+        ],
+        "faltanArriba": [],
+        "faltanEnItems": []
+      }
+    },
+    {
+      "name": "GET /academic/subjects?semester=1: ambos 200 y contrato compatible",
+      "ok": true,
+      "details": {
+        "estados": [
+          200,
+          200
+        ],
+        "faltanArriba": [],
+        "faltanEnItems": []
+      }
+    },
+    {
+      "name": "GET /academic/careers: ambos 200 y contrato compatible",
+      "ok": true,
+      "details": {
+        "estados": [
+          200,
+          200
+        ],
+        "faltanArriba": [],
+        "faltanEnItems": []
+      }
+    },
+    {
+      "name": "GET /welfare/slots?kind=MEDICA: ambos 200 y contrato compatible",
+      "ok": true,
+      "details": {
+        "estados": [
+          200,
+          200
+        ],
+        "faltanArriba": [],
+        "faltanEnItems": []
+      }
+    },
+    {
+      "name": "GET /gym/slots: ambos 200 y contrato compatible",
+      "ok": true,
+      "details": {
+        "estados": [
+          200,
+          200
+        ],
+        "faltanArriba": [],
+        "faltanEnItems": []
+      }
+    },
+    {
+      "name": "GET /scholarships/types: ambos 200 y contrato compatible",
+      "ok": true,
+      "details": {
+        "estados": [
+          200,
+          200
+        ],
+        "faltanArriba": [],
+        "faltanEnItems": []
+      }
+    },
+    {
+      "name": "GET /notifications/mine: ambos 200 y contrato compatible",
+      "ok": true,
+      "details": {
+        "estados": [
+          200,
+          200
+        ],
+        "faltanArriba": [],
+        "faltanEnItems": []
+      }
+    },
+    {
+      "name": "GET /promotion/mine: ambos 200 y contrato compatible",
+      "ok": true,
+      "details": {
+        "estados": [
+          200,
+          200
+        ],
+        "faltanArriba": [],
+        "faltanEnItems": []
+      }
+    },
+    {
+      "name": "GET /students/me: ambos 200 y contrato compatible",
+      "ok": true,
+      "details": {
+        "estados": [
+          200,
+          200
+        ],
+        "faltanArriba": [],
+        "faltanEnItems": []
+      }
+    }
+  ]
+}

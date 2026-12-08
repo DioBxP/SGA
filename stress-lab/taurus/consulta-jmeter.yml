@@ -1,0 +1,23 @@
+# Ejemplo con el ejecutor por defecto de Taurus (JMeter, se descarga automáticamente la primera vez).
+# Prueba de solo lectura sin autenticación: salud del gateway y documentación de un servicio.
+#   bzt stress-lab/taurus/consulta-jmeter.yml
+execution:
+- concurrency: 200
+  ramp-up: 30s
+  hold-for: 1m
+  scenario: lectura
+
+scenarios:
+  lectura:
+    default-address: http://localhost
+    think-time: 500ms
+    requests:
+    - url: /health
+      label: gateway-health
+    - url: /docs/enrollment/openapi.json
+      label: contrato-matricula
+
+reporting:
+- module: final-stats
+  summary: true
+  percentiles: true

@@ -1,0 +1,148 @@
+{
+ "uid": "sga-stress-lab",
+ "title": "SGA 2.0 · Stress Lab (k6)",
+ "schemaVersion": 39,
+ "version": 1,
+ "refresh": "5s",
+ "time": {
+  "from": "now-15m",
+  "to": "now"
+ },
+ "tags": [
+  "sga"
+ ],
+ "panels": [
+  {
+   "id": 1,
+   "type": "timeseries",
+   "title": "Usuarios virtuales activos",
+   "gridPos": {
+    "x": 0,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "short"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(k6_vus)",
+     "legendFormat": ""
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "type": "timeseries",
+   "title": "Solicitudes por segundo (k6)",
+   "gridPos": {
+    "x": 12,
+    "y": 0,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(rate(k6_http_reqs_total[15s]))",
+     "legendFormat": ""
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "type": "timeseries",
+   "title": "Latencia k6 p95 / p99 (s)",
+   "gridPos": {
+    "x": 0,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "s"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "max(k6_http_req_duration_p95)",
+     "legendFormat": "p95"
+    },
+    {
+     "refId": "B",
+     "expr": "max(k6_http_req_duration_p99)",
+     "legendFormat": "p99"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "timeseries",
+   "title": "Resultados: éxito / negocio / técnico / rate limit",
+   "gridPos": {
+    "x": 12,
+    "y": 8,
+    "w": 12,
+    "h": 8
+   },
+   "datasource": {
+    "type": "prometheus",
+    "uid": "prometheus"
+   },
+   "fieldConfig": {
+    "defaults": {
+     "unit": "reqps"
+    },
+    "overrides": []
+   },
+   "targets": [
+    {
+     "refId": "A",
+     "expr": "sum(rate(k6_sga_ok_total[15s]))",
+     "legendFormat": "éxito"
+    },
+    {
+     "refId": "B",
+     "expr": "sum(rate(k6_sga_business_rejected_total[15s]))",
+     "legendFormat": "negocio"
+    },
+    {
+     "refId": "C",
+     "expr": "sum(rate(k6_sga_technical_error_total[15s]))",
+     "legendFormat": "técnico"
+    },
+    {
+     "refId": "D",
+     "expr": "sum(rate(k6_sga_rate_limited_total[15s]))",
+     "legendFormat": "429"
+    }
+   ]
+  }
+ ]
+}

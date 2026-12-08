@@ -1,0 +1,8 @@
+**/node_modules
+**/dist
+logs
+.pids
+.env
+tests/reports
+frontend/dist
+.git

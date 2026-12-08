@@ -1,0 +1,722 @@
+{
+  "condiciones": {
+    "cpu": "2 vCPU",
+    "ram": "7 GB",
+    "postgresql": "16.15",
+    "max_connections": 100,
+    "cliente": "Python asyncpg en la misma maquina",
+    "corridas": 5
+  },
+  "corridas": [
+    {
+      "A_cinco_dispositivos": {
+        "nueva": {
+          "DUPLICADA": 400,
+          "OK": 100
+        },
+        "legacy": {
+          "OK": 477,
+          "DUPLICADA": 23
+        }
+      },
+      "A_legacy_intentos_con_matricula_duplicada": 100,
+      "B_ultimo_cupo": {
+        "intentos": 100,
+        "nueva_intentos_con_sobrecupo": 0,
+        "legacy_intentos_con_sobrecupo": 100
+      },
+      "C_doble_clic": {
+        "respuestas": {
+          "OK": 1,
+          "REPETICION_IDEMPOTENTE": 9
+        },
+        "matriculas_en_bd": 1,
+        "cupos_ocupados": 1
+      },
+      "D_fallo_a_mitad": {
+        "intentos_interrumpidos": 50,
+        "respuestas": {
+          "FALLO_TECNICO": 50
+        },
+        "matriculas_huerfanas": 0,
+        "cupos_perdidos": 0
+      },
+      "E_saturacion": [
+        {
+          "usuarios": 500,
+          "implementacion": "legacy",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 500
+          },
+          "tiempo_total_s": 0.31,
+          "solicitudes_por_s": 1636.3,
+          "lat_media_ms": 182.9,
+          "p50_ms": 188.0,
+          "p95_ms": 286.8,
+          "p99_ms": 291.6,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 500,
+          "implementacion": "nueva",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 500
+          },
+          "tiempo_total_s": 0.23,
+          "solicitudes_por_s": 2207.6,
+          "lat_media_ms": 133.1,
+          "p50_ms": 133.6,
+          "p95_ms": 214.1,
+          "p99_ms": 218.6,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 500,
+          "implementacion": "nueva",
+          "pool": "sin pool (1 conexión por usuario)",
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 200,
+            "FALLO_TECNICO": 300
+          },
+          "tiempo_total_s": 1.83,
+          "solicitudes_por_s": 272.9,
+          "lat_media_ms": 942.4,
+          "p50_ms": 814.1,
+          "p95_ms": 1627.7,
+          "p99_ms": 1646.9,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 1000,
+          "implementacion": "legacy",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 806,
+            "SIN_CUPO": 194
+          },
+          "tiempo_total_s": 0.44,
+          "solicitudes_por_s": 2262.8,
+          "lat_media_ms": 231.0,
+          "p50_ms": 232.2,
+          "p95_ms": 414.8,
+          "p99_ms": 426.1,
+          "secciones_con_sobrecupo": 8,
+          "asientos_vendidos_de_mas": 12
+        },
+        {
+          "usuarios": 1000,
+          "implementacion": "nueva",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 794,
+            "SIN_CUPO": 206
+          },
+          "tiempo_total_s": 0.49,
+          "solicitudes_por_s": 2061.3,
+          "lat_media_ms": 243.8,
+          "p50_ms": 236.5,
+          "p95_ms": 457.4,
+          "p99_ms": 471.0,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 1000,
+          "implementacion": "nueva",
+          "pool": "sin pool (1 conexión por usuario)",
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 398,
+            "FALLO_TECNICO": 602
+          },
+          "tiempo_total_s": 3.46,
+          "solicitudes_por_s": 288.9,
+          "lat_media_ms": 1809.8,
+          "p50_ms": 1895.4,
+          "p95_ms": 2827.6,
+          "p99_ms": 2956.2,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        }
+      ]
+    },
+    {
+      "A_cinco_dispositivos": {
+        "nueva": {
+          "OK": 100,
+          "DUPLICADA": 400
+        },
+        "legacy": {
+          "OK": 486,
+          "DUPLICADA": 14
+        }
+      },
+      "A_legacy_intentos_con_matricula_duplicada": 99,
+      "B_ultimo_cupo": {
+        "intentos": 100,
+        "nueva_intentos_con_sobrecupo": 0,
+        "legacy_intentos_con_sobrecupo": 100
+      },
+      "C_doble_clic": {
+        "respuestas": {
+          "OK": 1,
+          "REPETICION_IDEMPOTENTE": 9
+        },
+        "matriculas_en_bd": 1,
+        "cupos_ocupados": 1
+      },
+      "D_fallo_a_mitad": {
+        "intentos_interrumpidos": 50,
+        "respuestas": {
+          "FALLO_TECNICO": 50
+        },
+        "matriculas_huerfanas": 0,
+        "cupos_perdidos": 0
+      },
+      "E_saturacion": [
+        {
+          "usuarios": 500,
+          "implementacion": "legacy",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 500
+          },
+          "tiempo_total_s": 0.29,
+          "solicitudes_por_s": 1706.1,
+          "lat_media_ms": 156.2,
+          "p50_ms": 151.1,
+          "p95_ms": 277.9,
+          "p99_ms": 284.4,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 500,
+          "implementacion": "nueva",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 500
+          },
+          "tiempo_total_s": 0.26,
+          "solicitudes_por_s": 1900.5,
+          "lat_media_ms": 140.9,
+          "p50_ms": 141.7,
+          "p95_ms": 250.2,
+          "p99_ms": 255.3,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 500,
+          "implementacion": "nueva",
+          "pool": "sin pool (1 conexión por usuario)",
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 232,
+            "FALLO_TECNICO": 268
+          },
+          "tiempo_total_s": 2.22,
+          "solicitudes_por_s": 225.3,
+          "lat_media_ms": 1158.9,
+          "p50_ms": 1004.5,
+          "p95_ms": 1847.2,
+          "p99_ms": 1894.7,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 1000,
+          "implementacion": "legacy",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 806,
+            "SIN_CUPO": 194
+          },
+          "tiempo_total_s": 0.47,
+          "solicitudes_por_s": 2125.5,
+          "lat_media_ms": 249.0,
+          "p50_ms": 248.5,
+          "p95_ms": 436.7,
+          "p99_ms": 446.0,
+          "secciones_con_sobrecupo": 8,
+          "asientos_vendidos_de_mas": 12
+        },
+        {
+          "usuarios": 1000,
+          "implementacion": "nueva",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 794,
+            "SIN_CUPO": 206
+          },
+          "tiempo_total_s": 0.42,
+          "solicitudes_por_s": 2376.4,
+          "lat_media_ms": 233.2,
+          "p50_ms": 236.5,
+          "p95_ms": 391.7,
+          "p99_ms": 402.8,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 1000,
+          "implementacion": "nueva",
+          "pool": "sin pool (1 conexión por usuario)",
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 297,
+            "FALLO_TECNICO": 703
+          },
+          "tiempo_total_s": 3.06,
+          "solicitudes_por_s": 326.4,
+          "lat_media_ms": 1765.0,
+          "p50_ms": 1702.7,
+          "p95_ms": 2802.9,
+          "p99_ms": 2888.5,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        }
+      ]
+    },
+    {
+      "A_cinco_dispositivos": {
+        "nueva": {
+          "OK": 100,
+          "DUPLICADA": 400
+        },
+        "legacy": {
+          "OK": 477,
+          "DUPLICADA": 23
+        }
+      },
+      "A_legacy_intentos_con_matricula_duplicada": 99,
+      "B_ultimo_cupo": {
+        "intentos": 100,
+        "nueva_intentos_con_sobrecupo": 0,
+        "legacy_intentos_con_sobrecupo": 100
+      },
+      "C_doble_clic": {
+        "respuestas": {
+          "REPETICION_IDEMPOTENTE": 9,
+          "OK": 1
+        },
+        "matriculas_en_bd": 1,
+        "cupos_ocupados": 1
+      },
+      "D_fallo_a_mitad": {
+        "intentos_interrumpidos": 50,
+        "respuestas": {
+          "FALLO_TECNICO": 50
+        },
+        "matriculas_huerfanas": 0,
+        "cupos_perdidos": 0
+      },
+      "E_saturacion": [
+        {
+          "usuarios": 500,
+          "implementacion": "legacy",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 500
+          },
+          "tiempo_total_s": 0.25,
+          "solicitudes_por_s": 2025.1,
+          "lat_media_ms": 131.4,
+          "p50_ms": 131.2,
+          "p95_ms": 232.4,
+          "p99_ms": 238.2,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 500,
+          "implementacion": "nueva",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 500
+          },
+          "tiempo_total_s": 0.24,
+          "solicitudes_por_s": 2119.9,
+          "lat_media_ms": 136.1,
+          "p50_ms": 138.9,
+          "p95_ms": 220.5,
+          "p99_ms": 225.0,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 500,
+          "implementacion": "nueva",
+          "pool": "sin pool (1 conexión por usuario)",
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 230,
+            "FALLO_TECNICO": 270
+          },
+          "tiempo_total_s": 2.02,
+          "solicitudes_por_s": 247.1,
+          "lat_media_ms": 1073.3,
+          "p50_ms": 980.6,
+          "p95_ms": 1720.9,
+          "p99_ms": 1758.5,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 1000,
+          "implementacion": "legacy",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 807,
+            "SIN_CUPO": 193
+          },
+          "tiempo_total_s": 0.47,
+          "solicitudes_por_s": 2137.0,
+          "lat_media_ms": 270.0,
+          "p50_ms": 275.3,
+          "p95_ms": 434.6,
+          "p99_ms": 444.0,
+          "secciones_con_sobrecupo": 8,
+          "asientos_vendidos_de_mas": 13
+        },
+        {
+          "usuarios": 1000,
+          "implementacion": "nueva",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 794,
+            "SIN_CUPO": 206
+          },
+          "tiempo_total_s": 0.49,
+          "solicitudes_por_s": 2028.3,
+          "lat_media_ms": 253.8,
+          "p50_ms": 235.1,
+          "p95_ms": 459.6,
+          "p99_ms": 471.5,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 1000,
+          "implementacion": "nueva",
+          "pool": "sin pool (1 conexión por usuario)",
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 416,
+            "FALLO_TECNICO": 584
+          },
+          "tiempo_total_s": 3.78,
+          "solicitudes_por_s": 264.6,
+          "lat_media_ms": 2036.7,
+          "p50_ms": 2223.2,
+          "p95_ms": 3278.4,
+          "p99_ms": 3464.2,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        }
+      ]
+    },
+    {
+      "A_cinco_dispositivos": {
+        "nueva": {
+          "OK": 100,
+          "DUPLICADA": 400
+        },
+        "legacy": {
+          "OK": 483,
+          "DUPLICADA": 17
+        }
+      },
+      "A_legacy_intentos_con_matricula_duplicada": 99,
+      "B_ultimo_cupo": {
+        "intentos": 100,
+        "nueva_intentos_con_sobrecupo": 0,
+        "legacy_intentos_con_sobrecupo": 100
+      },
+      "C_doble_clic": {
+        "respuestas": {
+          "REPETICION_IDEMPOTENTE": 9,
+          "OK": 1
+        },
+        "matriculas_en_bd": 1,
+        "cupos_ocupados": 1
+      },
+      "D_fallo_a_mitad": {
+        "intentos_interrumpidos": 50,
+        "respuestas": {
+          "FALLO_TECNICO": 50
+        },
+        "matriculas_huerfanas": 0,
+        "cupos_perdidos": 0
+      },
+      "E_saturacion": [
+        {
+          "usuarios": 500,
+          "implementacion": "legacy",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 500
+          },
+          "tiempo_total_s": 0.32,
+          "solicitudes_por_s": 1578.6,
+          "lat_media_ms": 162.1,
+          "p50_ms": 149.6,
+          "p95_ms": 302.0,
+          "p99_ms": 306.8,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 500,
+          "implementacion": "nueva",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 500
+          },
+          "tiempo_total_s": 0.24,
+          "solicitudes_por_s": 2054.0,
+          "lat_media_ms": 142.9,
+          "p50_ms": 147.5,
+          "p95_ms": 232.9,
+          "p99_ms": 237.1,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 500,
+          "implementacion": "nueva",
+          "pool": "sin pool (1 conexión por usuario)",
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 283,
+            "FALLO_TECNICO": 217
+          },
+          "tiempo_total_s": 2.03,
+          "solicitudes_por_s": 246.8,
+          "lat_media_ms": 1092.9,
+          "p50_ms": 928.5,
+          "p95_ms": 1751.1,
+          "p99_ms": 1771.0,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 1000,
+          "implementacion": "legacy",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 803,
+            "SIN_CUPO": 197
+          },
+          "tiempo_total_s": 0.52,
+          "solicitudes_por_s": 1912.6,
+          "lat_media_ms": 278.0,
+          "p50_ms": 274.4,
+          "p95_ms": 489.3,
+          "p99_ms": 502.0,
+          "secciones_con_sobrecupo": 7,
+          "asientos_vendidos_de_mas": 9
+        },
+        {
+          "usuarios": 1000,
+          "implementacion": "nueva",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 794,
+            "SIN_CUPO": 206
+          },
+          "tiempo_total_s": 0.53,
+          "solicitudes_por_s": 1871.6,
+          "lat_media_ms": 273.0,
+          "p50_ms": 267.6,
+          "p95_ms": 504.7,
+          "p99_ms": 521.2,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 1000,
+          "implementacion": "nueva",
+          "pool": "sin pool (1 conexión por usuario)",
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 307,
+            "FALLO_TECNICO": 693
+          },
+          "tiempo_total_s": 3.39,
+          "solicitudes_por_s": 294.7,
+          "lat_media_ms": 1835.3,
+          "p50_ms": 2052.8,
+          "p95_ms": 2936.6,
+          "p99_ms": 3020.9,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        }
+      ]
+    },
+    {
+      "A_cinco_dispositivos": {
+        "nueva": {
+          "DUPLICADA": 400,
+          "OK": 100
+        },
+        "legacy": {
+          "OK": 489,
+          "DUPLICADA": 11
+        }
+      },
+      "A_legacy_intentos_con_matricula_duplicada": 97,
+      "B_ultimo_cupo": {
+        "intentos": 100,
+        "nueva_intentos_con_sobrecupo": 0,
+        "legacy_intentos_con_sobrecupo": 100
+      },
+      "C_doble_clic": {
+        "respuestas": {
+          "REPETICION_IDEMPOTENTE": 9,
+          "OK": 1
+        },
+        "matriculas_en_bd": 1,
+        "cupos_ocupados": 1
+      },
+      "D_fallo_a_mitad": {
+        "intentos_interrumpidos": 50,
+        "respuestas": {
+          "FALLO_TECNICO": 50
+        },
+        "matriculas_huerfanas": 0,
+        "cupos_perdidos": 0
+      },
+      "E_saturacion": [
+        {
+          "usuarios": 500,
+          "implementacion": "legacy",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 500
+          },
+          "tiempo_total_s": 0.37,
+          "solicitudes_por_s": 1359.3,
+          "lat_media_ms": 197.3,
+          "p50_ms": 193.8,
+          "p95_ms": 341.2,
+          "p99_ms": 351.6,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 500,
+          "implementacion": "nueva",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 500
+          },
+          "tiempo_total_s": 0.26,
+          "solicitudes_por_s": 1956.9,
+          "lat_media_ms": 140.7,
+          "p50_ms": 144.3,
+          "p95_ms": 241.2,
+          "p99_ms": 248.6,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 500,
+          "implementacion": "nueva",
+          "pool": "sin pool (1 conexión por usuario)",
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 238,
+            "FALLO_TECNICO": 262
+          },
+          "tiempo_total_s": 1.93,
+          "solicitudes_por_s": 259.0,
+          "lat_media_ms": 1056.4,
+          "p50_ms": 839.9,
+          "p95_ms": 1734.8,
+          "p99_ms": 1781.1,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 1000,
+          "implementacion": "legacy",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 802,
+            "SIN_CUPO": 198
+          },
+          "tiempo_total_s": 0.47,
+          "solicitudes_por_s": 2115.5,
+          "lat_media_ms": 256.2,
+          "p50_ms": 263.1,
+          "p95_ms": 446.5,
+          "p99_ms": 456.3,
+          "secciones_con_sobrecupo": 5,
+          "asientos_vendidos_de_mas": 8
+        },
+        {
+          "usuarios": 1000,
+          "implementacion": "nueva",
+          "pool": 20,
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 794,
+            "SIN_CUPO": 206
+          },
+          "tiempo_total_s": 0.48,
+          "solicitudes_por_s": 2072.9,
+          "lat_media_ms": 267.7,
+          "p50_ms": 267.4,
+          "p95_ms": 457.9,
+          "p99_ms": 468.0,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        },
+        {
+          "usuarios": 1000,
+          "implementacion": "nueva",
+          "pool": "sin pool (1 conexión por usuario)",
+          "cupos_totales": 800,
+          "respuestas": {
+            "OK": 364,
+            "FALLO_TECNICO": 636
+          },
+          "tiempo_total_s": 3.64,
+          "solicitudes_por_s": 274.5,
+          "lat_media_ms": 1990.6,
+          "p50_ms": 2071.2,
+          "p95_ms": 3304.0,
+          "p99_ms": 3382.4,
+          "secciones_con_sobrecupo": 0,
+          "asientos_vendidos_de_mas": 0
+        }
+      ]
+    }
+  ]
+}

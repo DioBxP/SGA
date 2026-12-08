@@ -1,0 +1,65 @@
+{
+  "suite": "aislamiento-de-fallos",
+  "at": "2026-12-07T20:03:11.919Z",
+  "results": [
+    {
+      "name": "Con Gimnasio caído, su ruta responde 503 controlado (sin colgarse)",
+      "ok": true,
+      "details": {
+        "status": 503,
+        "ms": 7
+      }
+    },
+    {
+      "name": "Con Gimnasio caído, Matrícula sigue funcionando",
+      "ok": true,
+      "details": {
+        "oferta": 200,
+        "matricula": 201
+      }
+    },
+    {
+      "name": "Con Gimnasio caído, Calificaciones sigue funcionando",
+      "ok": true
+    },
+    {
+      "name": "Con Gimnasio caído, Notificaciones sigue funcionando",
+      "ok": true
+    },
+    {
+      "name": "Gimnasio se recupera al reiniciarse, sin intervención en los demás",
+      "ok": true
+    },
+    {
+      "name": "Con Redis caído se puede iniciar sesión (sesión guardada en PostgreSQL)",
+      "ok": true,
+      "details": 200
+    },
+    {
+      "name": "Candado de dispositivo con Redis caído",
+      "ok": true,
+      "note": true,
+      "details": {
+        "ok": true,
+        "enforced": false,
+        "holder": "714b831d-e4e9-4304-a988-24de50535884",
+        "expiresInSeconds": 0,
+        "degraded": true
+      }
+    },
+    {
+      "name": "Con Redis caído la matrícula funciona y sigue sin duplicar (garantía en PostgreSQL)",
+      "ok": true,
+      "details": [
+        200,
+        201,
+        200
+      ]
+    },
+    {
+      "name": "Al volver Redis, las sesiones se resincronizan y el token sigue válido",
+      "ok": true,
+      "details": 200
+    }
+  ]
+}

@@ -1,0 +1,178 @@
+import { ReactNode, useEffect, useState, useCallback } from 'react';
+import { AlertTriangle, CheckCircle2, Info, Loader2, XCircle } from 'lucide-react';
+import { cn } from '@/lib/utils';
+import { ApiError } from '@/lib/api';
+
+export function Card({ className, children, title, actions, subtitle }: { className?: string; children: ReactNode; title?: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
+  return (
+    <section className={cn('rounded-xl border border-slate-200 bg-white shadow-sm', className)}>
+      {(title || actions) && (
+        <header className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 px-5 py-3">
+          <div>
+            <h2 className="text-[15px] font-semibold text-slate-900">{title}</h2>
+            {subtitle && <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>}
+          </div>
+          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
+        </header>
+      )}
+      <div className="p-5">{children}</div>
+    </section>
+  );
+}
+
+export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
+  return (
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 className="text-2xl font-semibold tracking-tight text-uleam-900">{title}</h1>
+        {subtitle && <p className="mt-1 max-w-3xl text-sm text-slate-600">{subtitle}</p>}
+      </div>
+      {actions}
+    </div>
+  );
+}
+
+type Variant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'success';
+export function Button({ variant = 'primary', loading, className, children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; loading?: boolean }) {
+  const styles: Record<Variant, string> = {
+    primary: 'bg-uleam-600 text-white hover:bg-uleam-700 disabled:bg-uleam-200',
+    secondary: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:text-slate-400',
+    danger: 'bg-red-600 text-white hover:bg-red-700 disabled:bg-red-200',
+    success: 'bg-emerald-600 text-white hover:bg-emerald-700 disabled:bg-emerald-200',
+    ghost: 'text-uleam-700 hover:bg-uleam-50',
+  };
+  return (
+    <button
+      {...p}
+      disabled={p.disabled || loading}
+      className={cn('inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed', styles[variant], className)}
+    >
+      {loading && <Loader2 className="h-4 w-4 animate-spin" />}
+      {children}
+    </button>
+  );
+}
+
+export function Badge({ tone = 'slate', children, className }: { tone?: 'slate' | 'green' | 'amber' | 'red' | 'blue' | 'violet'; children: ReactNode; className?: string }) {
+  const t = {
+    slate: 'bg-slate-100 text-slate-700', green: 'bg-emerald-50 text-emerald-700 ring-emerald-200', amber: 'bg-amber-50 text-amber-800 ring-amber-200',
+    red: 'bg-red-50 text-red-700 ring-red-200', blue: 'bg-uleam-50 text-uleam-700 ring-uleam-200', violet: 'bg-violet-50 text-violet-700 ring-violet-200',
+  }[tone];
+  return <span className={cn('inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-xs font-medium ring-1 ring-inset ring-transparent', t, className)}>{children}</span>;
+}
+
+/** Indica qué sistema respondió: el monolito o el servicio nuevo. */
+export function TargetBadge({ target }: { target?: string | null }) {
+  if (!target) return null;
+  return target === 'new' ? <Badge tone="green">servicio nuevo</Badge> : <Badge tone="amber">monolito</Badge>;
+}
+
+export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: 'good' | 'bad' | 'warn' }) {
+  return (
+    <div className="rounded-xl border border-slate-200 bg-white p-4">
+      <div className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</div>
+      <div className={cn('mt-1 text-2xl font-semibold tabular-nums text-slate-900', tone === 'good' && 'text-emerald-700', tone === 'bad' && 'text-red-700', tone === 'warn' && 'text-amber-700')}>{value}</div>
+      {hint && <div className="mt-1 text-xs text-slate-500">{hint}</div>}
+    </div>
+  );
+}
+
+export function Alert({ tone = 'info', title, children }: { tone?: 'info' | 'success' | 'warn' | 'error'; title?: ReactNode; children?: ReactNode }) {
+  const map = {
+    info: ['border-uleam-200 bg-uleam-50 text-uleam-800', Info],
+    success: ['border-emerald-200 bg-emerald-50 text-emerald-800', CheckCircle2],
+    warn: ['border-amber-200 bg-amber-50 text-amber-900', AlertTriangle],
+    error: ['border-red-200 bg-red-50 text-red-800', XCircle],
+  } as const;
+  const [cls, Icon] = map[tone];
+  return (
+    <div className={cn('flex gap-3 rounded-lg border px-4 py-3 text-sm', cls)} role={tone === 'error' ? 'alert' : 'status'}>
+      <Icon className="mt-0.5 h-4 w-4 shrink-0" />
+      <div>
+        {title && <div className="font-semibold">{title}</div>}
+        {children}
+      </div>
+    </div>
+  );
+}
+
+/** Muestra un error distinguiendo rechazo de negocio (normal) de error técnico (falla). */
+export function ErrorAlert({ error }: { error: unknown }) {
+  if (!error) return null;
+  const e = error instanceof ApiError ? error : new ApiError(0, 'ERROR', String((error as any)?.message ?? error));
+  const business = e.kind === 'NEGOCIO';
+  return (
+    <Alert tone={business ? 'warn' : 'error'} title={business ? 'No se pudo completar' : 'Error técnico'}>
+      {e.message} <span className="ml-1 font-mono text-xs opacity-70">({e.code}{e.target ? ` · ${e.target === 'new' ? 'servicio nuevo' : 'monolito'}` : ''})</span>
+    </Alert>
+  );
+}
+
+export function Spinner({ label = 'Cargando' }: { label?: string }) {
+  return (
+    <div className="flex items-center gap-2 py-6 text-sm text-slate-500">
+      <Loader2 className="h-4 w-4 animate-spin" /> {label}…
+    </div>
+  );
+}
+
+export function Table({ head, children, empty }: { head: ReactNode[]; children: ReactNode; empty?: boolean }) {
+  return (
+    <div className="overflow-x-auto">
+      <table className="w-full min-w-[560px] text-left text-sm">
+        <thead>
+          <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+            {head.map((h, i) => (
+              <th key={i} className="px-3 py-2 font-medium">{h}</th>
+            ))}
+          </tr>
+        </thead>
+        <tbody className="divide-y divide-slate-100">{children}</tbody>
+      </table>
+      {empty && <p className="py-6 text-center text-sm text-slate-500">Sin registros.</p>}
+    </div>
+  );
+}
+
+export function Field({ label, children, hint }: { label: string; children: ReactNode; hint?: string }) {
+  return (
+    <label className="block text-sm">
+      <span className="mb-1 block font-medium text-slate-700">{label}</span>
+      {children}
+      {hint && <span className="mt-1 block text-xs text-slate-500">{hint}</span>}
+    </label>
+  );
+}
+
+export const inputCls = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-uleam-500 focus:outline-none focus:ring-2 focus:ring-uleam-100';
+
+/** Hook de carga de datos con estado y recarga manual. */
+export function useLoad<T>(fn: () => Promise<T>, deps: unknown[] = []) {
+  const [data, setData] = useState<T | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [loading, setLoading] = useState(true);
+  const reload = useCallback(async () => {
+    setLoading(true);
+    try {
+      setData(await fn());
+      setError(null);
+    } catch (e) {
+      setError(e);
+    } finally {
+      setLoading(false);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, deps);
+  useEffect(() => {
+    void reload();
+  }, [reload]);
+  return { data, error, loading, reload, setData };
+}
+
+export function usePoll(fn: () => void, ms: number, active = true) {
+  useEffect(() => {
+    if (!active) return;
+    const t = setInterval(fn, ms);
+    return () => clearInterval(t);
+  }, [fn, ms, active]);
+}
