@@ -1,0 +1,37 @@
+# Override for a single hosted server. Put an HTTPS reverse proxy in front.
+services:
+  seed:
+    command: ["node", "database/seed/initialize-hosted.js"]
+    environment:
+      JWT_SECRET: ${JWT_SECRET:?Defina JWT_SECRET en .env}
+  postgres:
+    ports: !reset []
+  rabbitmq:
+    ports: !reset []
+  prometheus:
+    ports: !reset []
+  api-gateway:
+    environment:
+      LAB_MODE: "false"
+      SGA_HOSTED: "true"
+  stress-lab:
+    environment:
+      LAB_MODE: "false"
+      CHAOS_ENABLED: "false"
+    volumes: !reset []
+  grafana:
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "false"
+  nginx:
+    environment:
+      SGA_HOSTED: "true"
+    build:
+      args:
+        VITE_SGA_HOSTED: "true"
+    ports: !override ["127.0.0.1:${SGA_ORIGIN_PORT:-8080}:80"]
+  cadvisor:
+    profiles: [host-monitoring]
+
+volumes:
+  pgdata:
+    name: "${SGA_DB_VOLUME:-sga_hosted_pgdata}"

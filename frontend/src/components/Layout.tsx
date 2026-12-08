@@ -6,6 +6,7 @@ import {
 } from 'lucide-react';
 import { api, session } from '@/lib/api';
 import { cn, ROLE_LABEL } from '@/lib/utils';
+import { hosted } from '@/lib/deployment';
 
 type Item = { to: string; label: string; icon: any };
 const NAV: Record<string, Item[]> = {
@@ -23,6 +24,7 @@ const NAV: Record<string, Item[]> = {
   academic_admin: [
     { to: '/', label: 'Matrícula: estado', icon: LayoutDashboard },
     { to: '/estudiantes', label: 'Estudiantes', icon: Users },
+    ...(hosted ? [{ to: '/cuentas', label: 'Cuentas', icon: KeyRound }] : []),
     { to: '/paralelos', label: 'Paralelos y cupos', icon: ClipboardList },
     { to: '/promocion', label: 'Promoción', icon: TrendingUp },
     { to: '/becas-revision', label: 'Becas', icon: HandCoins },
@@ -55,9 +57,11 @@ export default function Layout() {
   const items = NAV[user.role] ?? [];
   return (
     <div className="min-h-screen">
-      <div className="bg-amber-100 px-4 py-1.5 text-center text-xs font-medium text-amber-900">
-        Prototipo académico NO oficial · Asignatura Arquitectura del Computador · ULEAM · Datos ficticios
-      </div>
+      {!hosted && (
+        <div className="bg-amber-100 px-4 py-1.5 text-center text-xs font-medium text-amber-900">
+          Prototipo académico NO oficial · Asignatura Arquitectura del Computador · ULEAM · Datos ficticios
+        </div>
+      )}
       <div className="flex">
         <aside className={cn('fixed inset-y-0 left-0 z-30 w-64 transform border-r border-uleam-900/10 bg-uleam-900 pt-8 text-uleam-50 transition md:static md:translate-x-0', open ? 'translate-x-0' : '-translate-x-full')}>
           <div className="px-5 pb-6">

@@ -30,6 +30,19 @@ class AcademicController {
     return { items: r.rows.map(camel) };
   }
 
+  @Roles('academic_admin')
+  @Get('teachers/by-code/:code')
+  async teacherByCode(@Param('code') code: string) {
+    const people = (await this.pool.query(
+      "SELECT id, concat_ws(' ', first_name, last_name) AS full_name FROM teachers WHERE upper(code) = upper($1) LIMIT 2",
+      [code],
+    )).rows;
+    if (!people.length) throw notFound('Docente');
+    if (people.length > 1) throw new BusinessError(409, 'CODIGO_AMBIGUO', 'El código académico identifica más de un registro.');
+    const [person] = people;
+    return { id: person.id, fullName: person.full_name };
+  }
+
   @Get('subjects')
   async subjects(@Query('facultyId') facultyId?: string, @Query('semester') semester?: string) {
     const r = await this.pool.query(

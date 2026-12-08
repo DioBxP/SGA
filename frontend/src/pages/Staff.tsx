@@ -32,7 +32,7 @@ export function TeacherPage() {
         {current.map((s: any) => (
           <Button key={s.id} variant={sel === s.id ? 'primary' : 'secondary'} onClick={() => setSel(s.id)}>{s.subjectCode} · {s.parallel} ({s.period})</Button>
         ))}
-        {sections.data && !current.length && <Alert tone="info">No tiene paralelos asignados en los datos de demostración.</Alert>}
+        {sections.data && !current.length && <Alert tone="info">No tiene paralelos asignados.</Alert>}
       </div>
       {sel && (
         <Card title="Registro de notas" subtitle="Los estudiantes aparecen cuando su matrícula se confirma.">

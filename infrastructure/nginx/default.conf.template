@@ -7,15 +7,19 @@
 # Admite la clave hexadecimal de 64 caracteres del Stress Lab.
 map_hash_bucket_size 128;
 
-map $http_x_sga_lab_key $edge_key {
-    ""                  $binary_remote_addr;
-    "${LAB_BYPASS_KEY}" "";
+map "${SGA_HOSTED}:$http_x_sga_lab_key" $edge_key {
+    "false:${LAB_BYPASS_KEY}" "";
     default             $binary_remote_addr;
 }
 
 limit_req_zone $edge_key zone=login:10m rate=10r/s;
 limit_req_zone $edge_key zone=api:10m  rate=300r/s;
 limit_req_status 429;
+
+map "${SGA_HOSTED}" $hide_internal_routes {
+    true    1;
+    default 0;
+}
 
 upstream gateway  { server api-gateway:8080; keepalive 128; }
 upstream lab      { server stress-lab:3100;  keepalive 16; }
@@ -40,6 +44,7 @@ server {
 
     # Stress Lab (solo infra_admin; el backend valida el token)
     location /api/lab/ {
+        if ($hide_internal_routes) { return 404; }
         proxy_pass http://lab/lab/;
         proxy_read_timeout 300s;
     }
@@ -56,6 +61,7 @@ server {
     location = /health { proxy_pass http://gateway; }
 
     location /grafana/ {
+        if ($hide_internal_routes) { return 404; }
         proxy_set_header Host $host;
         proxy_pass http://grafana:3000;
     }

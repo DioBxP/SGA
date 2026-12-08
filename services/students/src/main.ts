@@ -82,6 +82,19 @@ class StudentsController {
     return { items: r.rows.map(({ total, ...x }) => camel(x)), total: Number(r.rows[0]?.total ?? 0), page: p, size };
   }
 
+  @Roles('academic_admin')
+  @Get('by-code/:code')
+  async byCode(@Param('code') code: string) {
+    const people = (await this.pool.query(
+      "SELECT id, concat_ws(' ', first_name, last_name) AS full_name FROM students WHERE upper(code) = upper($1) LIMIT 2",
+      [code],
+    )).rows;
+    if (!people.length) throw notFound('Estudiante');
+    if (people.length > 1) throw new BusinessError(409, 'CODIGO_AMBIGUO', 'El código académico identifica más de un registro.');
+    const [person] = people;
+    return { id: person.id, fullName: person.full_name };
+  }
+
   @Get(':id')
   async get(@Param('id') id: string, @CurrentUser() u: AuthUser) {
     const sid = reqInt(id, 'id');

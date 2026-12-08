@@ -4,6 +4,11 @@ CREATE TABLE IF NOT EXISTS users (
   role text NOT NULL CHECK (role IN ('student','teacher','academic_admin','welfare_staff','infra_admin')),
   student_id bigint, teacher_id bigint, active boolean NOT NULL DEFAULT true, created_at timestamptz NOT NULL DEFAULT now()
 );
+ALTER TABLE users ADD COLUMN IF NOT EXISTS must_change_password boolean NOT NULL DEFAULT false;
+CREATE TABLE IF NOT EXISTS account_creation_audit (
+  id bigserial PRIMARY KEY, actor_id bigint NOT NULL REFERENCES users(id),
+  user_id bigint NOT NULL REFERENCES users(id), created_at timestamptz NOT NULL DEFAULT now()
+);
 CREATE TABLE IF NOT EXISTS sessions (
   id uuid PRIMARY KEY, user_id bigint NOT NULL REFERENCES users(id), device_id text, device_label text, ip text,
   user_agent text, created_at timestamptz NOT NULL DEFAULT now(), last_seen_at timestamptz NOT NULL DEFAULT now(),

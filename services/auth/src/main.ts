@@ -1,18 +1,22 @@
-import { Body, Controller, Delete, Get, Inject, Injectable, Module, Param, Post, Put, Req, HttpCode, OnModuleInit } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Header, Inject, Injectable, Module, Param, Post, Put, Req, HttpCode, OnModuleInit } from '@nestjs/common';
 import { ApiBearerAuth, ApiTags, ApiOperation } from '@nestjs/swagger';
-import { randomUUID } from 'crypto';
+import { randomBytes, randomUUID } from 'crypto';
 import bcrypt from 'bcryptjs';
 import type { Pool } from 'pg';
 import type Redis from 'ioredis';
 import {
   bootstrapService, PG, REDIS, Public, Roles, CurrentUser, AuthUser, BusinessError, withTx, writeOutbox,
-  signToken, TOKEN_TTL_SECONDS, reqStr, camel, metrics, safeRedis,
+  signToken, TOKEN_TTL_SECONDS, reqEnum, reqStr, camel, metrics, safeRedis, RemoteDomain, rawToken,
 } from '@sga/common';
 
 const NAME = 'auth';
+const MANAGED_ROLES = ['student', 'teacher'] as const;
 
 @Injectable()
 class AuthService implements OnModuleInit {
+  private readonly students = new RemoteDomain(NAME, 'students');
+  private readonly academic = new RemoteDomain(NAME, 'academic');
+
   constructor(@Inject(PG) private readonly pool: Pool, @Inject(REDIS) private readonly redis: Redis) {}
 
   onModuleInit() {
@@ -79,10 +83,31 @@ class AuthService implements OnModuleInit {
       throw new BusinessError(401, 'CREDENCIALES_INVALIDAS', 'Usuario o contraseña incorrectos');
     }
 
+    let newPasswordHash: string | undefined;
+    if (user.must_change_password) {
+      if (body?.newPassword === undefined) {
+        throw new BusinessError(403, 'CAMBIO_CLAVE_REQUERIDO', 'Establezca una contraseña personal antes de entrar.');
+      }
+      const newPassword = reqStr(body.newPassword, 'nueva contraseña', 72, 16);
+      if (newPassword === password || Buffer.byteLength(newPassword) > 72 || newPassword !== body.newPassword) {
+        throw new BusinessError(400, 'CLAVE_NO_VALIDA', 'La contraseña debe ser distinta de la inicial y tener entre 16 caracteres y 72 bytes, sin espacios en los extremos.');
+      }
+      newPasswordHash = await bcrypt.hash(newPassword, 12);
+    }
+
     // 2) Límite configurable de sesiones activas, serializado por usuario (FOR UPDATE)
     const maxSessions = await this.setting('max_active_sessions', 2);
     const session = await withTx(this.pool, async (c) => {
-      await c.query('SELECT id FROM users WHERE id = $1 FOR UPDATE', [user.id]);
+      const current = (await c.query(
+        'SELECT password_hash FROM users WHERE id = $1 AND active FOR UPDATE',
+        [user.id],
+      )).rows[0];
+      if (!current || current.password_hash !== user.password_hash) {
+        throw new BusinessError(401, 'CREDENCIALES_INVALIDAS', 'Usuario o contraseña incorrectos');
+      }
+      if (newPasswordHash) {
+        await c.query('UPDATE users SET password_hash = $2, must_change_password = false WHERE id = $1', [user.id, newPasswordHash]);
+      }
       await c.query('INSERT INTO login_attempts (username, ip, success) VALUES ($1,$2,true)', [username, ip]);
       if (deviceId) {
         // Volver a entrar desde el mismo dispositivo reemplaza la sesión anterior de ese dispositivo
@@ -127,6 +152,41 @@ class AuthService implements OnModuleInit {
     };
   }
 
+  async createAccount(body: any, actor: AuthUser, token: string) {
+    const role = reqEnum(body?.role, 'rol', MANAGED_ROLES);
+    const username = reqStr(body?.username, 'usuario', 60, 3).toLowerCase();
+    if (!/^[a-z0-9][a-z0-9._@+-]+$/.test(username)) {
+      throw new BusinessError(400, 'USUARIO_INVALIDO', 'Use letras, números, puntos, guiones o un correo electrónico.');
+    }
+    const code = encodeURIComponent(reqStr(body?.personCode, 'código académico', 60));
+    type Person = { id: string; fullName: string };
+    const person = role === 'student'
+      ? await this.students.get<Person>(`/students/by-code/${code}`, token)
+      : await this.academic.get<Person>(`/academic/teachers/by-code/${code}`, token);
+    const password = randomBytes(20).toString('base64url');
+    const hash = await bcrypt.hash(password, 12);
+
+    return withTx(this.pool, async (c) => {
+      await c.query('SELECT pg_advisory_xact_lock(hashtext($1)::bigint)', [`account:${role}:${person.id}`]);
+      const studentId = role === 'student' ? person.id : null;
+      const teacherId = role === 'teacher' ? person.id : null;
+      const linked = await c.query('SELECT id FROM users WHERE student_id = $1 OR teacher_id = $2', [studentId, teacherId]);
+      if (linked.rowCount) throw new BusinessError(409, 'CUENTA_EXISTENTE', 'Ya existe una cuenta para este código académico.');
+      const created = await c.query(
+        `INSERT INTO users (username, password_hash, full_name, role, student_id, teacher_id, must_change_password)
+         VALUES ($1, $2, $3, $4, $5, $6, true)
+         ON CONFLICT (username) DO NOTHING RETURNING id`,
+        [username, hash, person.fullName, role, studentId, teacherId],
+      );
+      if (!created.rowCount) throw new BusinessError(409, 'USUARIO_EXISTENTE', 'El nombre de usuario ya está en uso.');
+      await c.query(
+        'INSERT INTO account_creation_audit (actor_id, user_id) VALUES ($1, $2)',
+        [actor.sub, created.rows[0].id],
+      );
+      return { username, fullName: person.fullName, role, password };
+    });
+  }
+
   async revoke(sessionId: string, user: AuthUser) {
     const r = await this.pool.query(
       `UPDATE sessions SET revoked_at = now() WHERE id = $1 AND revoked_at IS NULL AND (user_id = $2 OR $3) RETURNING id`,
@@ -160,6 +220,13 @@ class AuthController {
   login(@Body() body: any, @Req() req: any) {
     const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
     return this.svc.login(body, ip, String(req.headers['user-agent'] || ''));
+  }
+
+  @Roles('academic_admin')
+  @Post('accounts')
+  @Header('Cache-Control', 'no-store')
+  createAccount(@Body() body: any, @CurrentUser() actor: AuthUser, @Req() req: any) {
+    return this.svc.createAccount(body, actor, rawToken(req));
   }
 
   @Post('logout')

@@ -225,6 +225,9 @@ admin.post('/routes/:domain/migrate', wrap(async (req) => {
 
 /** Revertir: la ruta vuelve al monolito, se copia lo escrito en el servicio nuevo y el monolito recupera la escritura. */
 admin.post('/routes/:domain/rollback', wrap(async (req) => {
+  if (envBool('SGA_HOSTED', false)) {
+    throw fail(403, 'REVERSIÓN_NO_DISPONIBLE', 'El despliegue de servidor usa los servicios nuevos como dueños de los datos.');
+  }
   const d = String(req.params.domain);
   const spec = db.DOMAINS[d];
   if (!spec) throw fail(404, 'NO_ENCONTRADO', 'Dominio desconocido');

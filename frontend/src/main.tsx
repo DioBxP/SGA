@@ -3,10 +3,12 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import './index.css';
 import { session } from '@/lib/api';
+import { hosted } from '@/lib/deployment';
 import Layout from '@/components/Layout';
 import Login from '@/pages/Login';
 import { StudentDashboard, EnrollmentPage, GradesPage, ScholarshipsPage, AppointmentsPage, GymPage, NotificationsPage, SessionsPage } from '@/pages/Student';
 import { TeacherPage, EnrollmentStatusPage, StudentsAdminPage, SectionsAdminPage, PromotionAdminPage, ScholarshipReviewPage, WelfareAgendaPage } from '@/pages/Staff';
+import AccountsPage from '@/pages/Accounts';
 import { ArchitecturePage, MigrationPage, StressLabPage, ComparisonPage, MonitoringPage, FaultsPage, EventsPage, SecurityPage } from '@/pages/Infra';
 
 function Protected() {
@@ -35,6 +37,7 @@ function RoleRoutes() {
       <>
         <Route index element={<EnrollmentStatusPage />} />
         <Route path="estudiantes" element={<StudentsAdminPage />} />
+        {hosted && <Route path="cuentas" element={<AccountsPage />} />}
         <Route path="paralelos" element={<SectionsAdminPage />} />
         <Route path="promocion" element={<PromotionAdminPage />} />
         <Route path="becas-revision" element={<ScholarshipReviewPage />} />
