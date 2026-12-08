@@ -1,4 +1,6 @@
-import { FormEvent, useState } from 'react';
+import { useState, type FormEvent } from 'react';
+import { ArrowRight, BookOpenCheck, CalendarDays, Eye, EyeOff, GraduationCap, LockKeyhole } from 'lucide-react';
+import PortalBrand from '@/components/PortalBrand';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { call, deviceId, deviceLabel, session, ApiError } from '@/lib/api';
 import { Alert, Button, Field, inputCls, ErrorAlert } from '@/components/ui';
@@ -16,6 +18,7 @@ export default function Login() {
   const [password, setPassword] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [mustChangePassword, setMustChangePassword] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const [simulate, setSimulate] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [limit, setLimit] = useState<any>(null);
@@ -23,6 +26,7 @@ export default function Login() {
 
   const submit = async (e?: FormEvent, force = false) => {
     e?.preventDefault();
+    if (loading) return;
     setLoading(true);
     setError(null);
     try {
@@ -36,7 +40,10 @@ export default function Login() {
       session.save(r.data.token, { ...r.data.user, issuer: r.data.issuer });
       nav('/');
     } catch (err) {
-      if (err instanceof ApiError && err.code === 'CAMBIO_CLAVE_REQUERIDO') setMustChangePassword(true);
+      if (err instanceof ApiError && err.code === 'CAMBIO_CLAVE_REQUERIDO') {
+        setMustChangePassword(true);
+        setShowPassword(false);
+      }
       else if (err instanceof ApiError && err.code === 'MAX_SESIONES') setLimit(err.details);
       else setError(err);
     } finally {
@@ -44,62 +51,111 @@ export default function Login() {
     }
   };
 
+  function resetPasswordStep() {
+    setMustChangePassword(false);
+    setShowPassword(false);
+    setNewPassword('');
+    setLimit(null);
+    setError(null);
+  }
+
   return (
-    <div className="flex min-h-screen flex-col bg-gradient-to-br from-uleam-900 via-uleam-800 to-uleam-600">
-      {!hosted && <div className="bg-amber-100 px-4 py-1.5 text-center text-xs font-medium text-amber-900">Prototipo académico NO oficial · ULEAM · Datos ficticios</div>}
-      <div className="flex flex-1 items-center justify-center p-4">
-        <div className="grid w-full max-w-4xl overflow-hidden rounded-2xl bg-white shadow-2xl md:grid-cols-2">
-          <div className="hidden flex-col justify-between bg-uleam-50 p-8 md:flex">
+    <div className="min-h-screen bg-white lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <section className="relative isolate overflow-hidden bg-uleam-900 text-white lg:flex lg:flex-col">
+        <div className="absolute inset-0 -z-10 bg-[radial-gradient(ellipse_at_top_right,_#1a4a78_0%,_transparent_60%)]" aria-hidden="true" />
+        <div className="absolute -bottom-28 -right-20 -z-10 hidden h-[28rem] w-[28rem] rounded-full border border-white/10 ring-[48px] ring-white/5 lg:block" aria-hidden="true" />
+        <div className="mx-auto flex w-full max-w-2xl flex-1 flex-col justify-between gap-8 px-6 py-7 sm:px-10 lg:px-14 lg:py-12 xl:px-20">
+          <PortalBrand />
+          <div className="hidden max-w-lg space-y-8 lg:block">
             <div>
-              <div className="text-3xl font-bold text-uleam-900">SGA 2.0</div>
-              <p className="mt-2 text-sm text-uleam-800">{hosted ? 'Sistema de Gestión Académica' : 'Migración progresiva del sistema de gestión académica con el patrón Strangler Fig: el monolito y los servicios nuevos conviven detrás del mismo gateway.'}</p>
+              <p className="text-4xl font-semibold leading-[1.13] tracking-tight xl:text-5xl">Sistema de<br />Gestión Académica</p>
+              <p className="mt-4 max-w-sm text-base leading-7 text-uleam-100">Consulta tu información académica y realiza tus trámites universitarios desde un solo lugar.</p>
             </div>
-            {!hosted && <div className="text-xs text-uleam-700">
-              <div className="mb-2 font-semibold">Usuarios de prueba (contraseña Uleam2027!)</div>
-              <ul className="space-y-1">
-                {DEMO.map(([u, r]) => (
-                  <li key={u}>
-                    <button type="button" className="font-mono underline-offset-2 hover:underline" onClick={() => { setUsername(u); setPassword('Uleam2027!'); }}>{u}</button> · {r}
-                  </li>
-                ))}
-              </ul>
-            </div>}
+            <ul className="grid gap-3 text-sm text-uleam-50">
+              <li className="flex items-center gap-3"><BookOpenCheck className="h-5 w-5 text-uleam-200" aria-hidden="true" /> Matrícula y oferta académica</li>
+              <li className="flex items-center gap-3"><GraduationCap className="h-5 w-5 text-uleam-200" aria-hidden="true" /> Calificaciones e historial</li>
+              <li className="flex items-center gap-3"><CalendarDays className="h-5 w-5 text-uleam-200" aria-hidden="true" /> Bienestar, becas y reservas</li>
+            </ul>
           </div>
-          <form onSubmit={submit} className="space-y-4 p-8">
-            <h1 className="text-xl font-semibold text-slate-900">Iniciar sesión</h1>
-            {params.get('expirada') && <Alert tone="warn">Su sesión expiró o fue cerrada desde otro dispositivo.</Alert>}
+          <p className="hidden text-sm text-uleam-200 lg:block">Estudiantes · Docentes · Personal universitario</p>
+        </div>
+      </section>
+      <main className="flex min-w-0 items-center justify-center px-5 py-10 sm:px-10 lg:py-16">
+        <div className="w-full max-w-md">
+          {!hosted && <div className="mb-5 rounded-lg border border-amber-200 bg-amber-50 px-3 py-2 text-sm font-medium text-amber-900">Entorno académico de prueba · Datos ficticios</div>}
+          <header className="mb-7">
+            <span className="mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl border border-uleam-100 bg-uleam-50 text-uleam-700">
+              <LockKeyhole className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <h1 className="text-3xl font-semibold tracking-tight text-uleam-900">{mustChangePassword ? 'Crea tu contraseña' : 'Iniciar sesión'}</h1>
+            <p className="mt-2 text-sm leading-6 text-slate-600">
+              {mustChangePassword ? 'Establece una contraseña personal de al menos 16 caracteres para continuar.' : 'Ingresa con la cuenta asignada por Secretaría Académica.'}
+            </p>
+          </header>
+          <form onSubmit={submit} className="space-y-4" aria-busy={loading}>
+            {params.get('expirada') && <Alert tone="warn">Tu sesión expiró o se cerró desde otro dispositivo.</Alert>}
             <Field label="Usuario">
-              <input className={inputCls} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" readOnly={mustChangePassword} required />
+              <input className={inputCls} value={username} onChange={(e) => setUsername(e.target.value)} autoComplete="username" autoCapitalize="none" spellCheck={false} readOnly={mustChangePassword} required />
             </Field>
-            <Field label="Contraseña">
-              <input className={inputCls} type="password" value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" readOnly={mustChangePassword} required />
-            </Field>
+            <div className="relative">
+              <Field label={mustChangePassword ? 'Contraseña inicial' : 'Contraseña'}>
+                <input className={inputCls + ' pr-14'} type={showPassword ? 'text' : 'password'} value={password} onChange={(e) => setPassword(e.target.value)} autoComplete="current-password" readOnly={mustChangePassword} required />
+              </Field>
+              <button
+                type="button"
+                aria-label={showPassword ? 'Ocultar contraseña' : 'Mostrar contraseña'}
+                className="absolute bottom-1 right-1 grid h-9 w-10 place-items-center rounded-lg text-slate-600 hover:bg-slate-100 hover:text-uleam-900"
+                onClick={() => setShowPassword(!showPassword)}
+              >
+                {showPassword ? <EyeOff className="h-4 w-4" aria-hidden="true" /> : <Eye className="h-4 w-4" aria-hidden="true" />}
+              </button>
+            </div>
             {mustChangePassword && (
-              <>
-                <Field label="Nueva contraseña (mínimo 16 caracteres)">
-                  <input className={inputCls} type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" minLength={16} maxLength={72} required />
-                </Field>
-                <Button type="button" variant="secondary" onClick={() => { setMustChangePassword(false); setNewPassword(''); setError(null); }}>Usar otra cuenta</Button>
-              </>
+              <Field label="Nueva contraseña">
+                <input className={inputCls} type="password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} autoComplete="new-password" minLength={16} maxLength={72} required />
+              </Field>
             )}
-            {!hosted && <label className="flex items-center gap-2 text-sm text-slate-600">
-              <input type="checkbox" checked={simulate} onChange={(e) => setSimulate(e.target.checked)} /> Simular otro dispositivo (demostración)
-            </label>}
+            {!hosted && (
+              <label className="flex items-center gap-2 text-sm text-slate-600">
+                <input type="checkbox" checked={simulate} onChange={(e) => setSimulate(e.target.checked)} className="accent-uleam-600" /> Simular otro dispositivo
+              </label>
+            )}
             <ErrorAlert error={error} />
             {limit && (
-              <Alert tone="warn" title={`Ya tiene ${limit.active?.length} sesiones activas (máximo ${limit.maxSessions})`}>
+              <Alert tone="warn" title={'Sesiones activas: ' + (limit.active?.length ?? 0) + ' de ' + limit.maxSessions}>
                 <ul className="my-2 list-disc pl-5">
                   {limit.active?.map((s: any) => (
                     <li key={s.id}>{s.deviceLabel ?? 'Dispositivo'} · {s.ip} · desde {fmtDateTime(s.createdAt)}</li>
                   ))}
                 </ul>
-                <Button type="button" variant="secondary" onClick={() => { setLimit(null); void submit(undefined, true); }}>Cerrar la sesión más antigua y entrar</Button>
+                <Button type="button" variant="secondary" loading={loading} onClick={() => { setLimit(null); void submit(undefined, true); }}>Cerrar la sesión más antigua y entrar</Button>
               </Alert>
             )}
-            <Button type="submit" loading={loading} className="w-full">Entrar</Button>
+            <Button type="submit" loading={loading} className="w-full">
+              {mustChangePassword ? 'Guardar y entrar' : 'Entrar al portal'}
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </Button>
+            {mustChangePassword && <Button type="button" variant="ghost" className="w-full" onClick={resetPasswordStep}>Usar otra cuenta</Button>}
           </form>
+          <div className="mt-6 border-t border-slate-200 pt-4 text-sm leading-6 text-slate-600">
+            {hosted ? (
+              <p>Si tienes problemas para entrar, contacta a Secretaría Académica.</p>
+            ) : (
+              <details>
+                <summary className="cursor-pointer font-medium text-uleam-700">Cuentas de prueba</summary>
+                <p className="mt-2">Contraseña <code>Uleam2027!</code></p>
+                <ul className="mt-2 space-y-1">
+                  {DEMO.map(([user, role]) => (
+                    <li key={user}>
+                      <button type="button" className="font-mono text-uleam-700 underline underline-offset-2" disabled={loading} onClick={() => { resetPasswordStep(); setUsername(user); setPassword('Uleam2027!'); }}>{user}</button> · {role}
+                    </li>
+                  ))}
+                </ul>
+              </details>
+            )}
+          </div>
         </div>
-      </div>
+      </main>
     </div>
   );
 }

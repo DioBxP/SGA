@@ -1,13 +1,16 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
+import { ClipboardList, KeyRound, RefreshCw, Users } from 'lucide-react';
 import { api, session } from '@/lib/api';
 import { Alert, Badge, Button, Card, ErrorAlert, Field, PageHeader, Spinner, Stat, Table, inputCls, useLoad } from '@/components/ui';
 import { fmtDateTime, fmtNum, fmtTime, localDay } from '@/lib/utils';
+import { hosted } from '@/lib/deployment';
+import PortalLinks from '@/components/PortalLinks';
 
 // ------------------------------------------------------------------------------------- Docente
 export function TeacherPage() {
   const me = session.user!;
   const sections = useLoad(() => api.get(`/academic/sections?teacherId=${me.teacherId}`));
-  const current = useMemo(() => (sections.data?.items ?? []).filter((s: any) => s.period === '2027-1' || true), [sections.data]);
+  const current = sections.data?.items ?? [];
   const [sel, setSel] = useState<number | null>(null);
   const grades = useLoad(() => (sel ? api.get(`/grades/sections/${sel}`) : Promise.resolve({ items: [] })), [sel]);
   const [edit, setEdit] = useState<Record<number, any>>({});
@@ -61,26 +64,57 @@ export function TeacherPage() {
 }
 
 // ------------------------------------------------------------------------------------- Secretaría académica
+const SECRETARIAT_LINKS = [
+  { to: '/estudiantes', label: 'Consultar estudiantes', icon: Users },
+  { to: '/paralelos', label: 'Gestionar paralelos y cupos', icon: ClipboardList },
+  ...(hosted ? [{ to: '/cuentas', label: 'Crear cuentas de acceso', icon: KeyRound }] : []),
+];
+
 export function EnrollmentStatusPage() {
   const stats = useLoad(() => api.get('/enrollment/stats'));
-  const s = stats.data;
+  const summary = stats.data;
+  const integrity = summary ? [
+    { label: 'Matrículas duplicadas', count: summary.duplicateEnrollments },
+    { label: 'Paralelos con sobrecupo', count: summary.overbookedSections },
+    ...(summary.oversoldSeats === undefined ? [] : [{ label: 'Cupos excedidos', count: summary.oversoldSeats }]),
+    ...(summary.counterMismatches === undefined ? [] : [{ label: 'Diferencias en el conteo de cupos', count: summary.counterMismatches }]),
+  ] : [];
   return (
     <>
-      <PageHeader title="Estado de la matrícula" subtitle="Indicadores de integridad: no debe haber duplicados ni sobrecupos." actions={<Button variant="secondary" onClick={stats.reload}>Actualizar</Button>} />
+      <PageHeader
+        title="Seguimiento de matrícula"
+        subtitle={summary?.period ? 'Período académico ' + summary.period : 'Consulta el estado de las matrículas y la ocupación de los paralelos.'}
+        actions={<Button variant="secondary" loading={stats.loading} onClick={stats.reload}><RefreshCw className="h-4 w-4" aria-hidden="true" /> Actualizar</Button>}
+      />
       <ErrorAlert error={stats.error} />
-      {s && (
-        <>
-          <div className="mb-2 text-sm text-slate-500">Respondió: {s.architecture === 'new' ? 'servicio nuevo de Matrículas' : 'monolito'} · período {s.period}</div>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <Stat label="Confirmadas" value={fmtNum(s.confirmed)} />
-            <Stat label="Canceladas" value={fmtNum(s.cancelled)} />
-            <Stat label="Cupos ocupados" value={`${fmtNum(s.seatsTaken)} / ${fmtNum(s.seatsTotal)}`} />
-            <Stat label="Duplicados" value={s.duplicateEnrollments} tone={s.duplicateEnrollments ? 'bad' : 'good'} />
-            <Stat label="Paralelos con sobrecupo" value={s.overbookedSections} tone={s.overbookedSections ? 'bad' : 'good'} />
-            <Stat label="Cupos vendidos de más" value={s.oversoldSeats ?? 0} tone={s.oversoldSeats ? 'bad' : 'good'} />
-            {s.counterMismatches !== undefined && <Stat label="Contadores inconsistentes" value={s.counterMismatches} tone={s.counterMismatches ? 'bad' : 'good'} />}
+      {stats.loading && !summary && <Spinner label="Cargando el estado de la matrícula" />}
+      {summary && (
+        <div className="space-y-5">
+          <div className="grid gap-3 min-[400px]:grid-cols-2 xl:grid-cols-4">
+            <Stat label="Matrículas confirmadas" value={fmtNum(summary.confirmed)} />
+            <Stat label="Matrículas canceladas" value={fmtNum(summary.cancelled)} />
+            <Stat label="Cupos ocupados" value={fmtNum(summary.seatsTaken)} />
+            <Stat label="Cupos totales" value={fmtNum(summary.seatsTotal)} />
           </div>
-        </>
+          <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(18rem,1fr)]">
+            <Card
+              title="Control de integridad"
+              actions={!hosted && summary.architecture ? <Badge tone="blue">{summary.architecture === 'new' ? 'Servicio nuevo' : 'Monolito'}</Badge> : undefined}
+            >
+              <dl className="divide-y divide-slate-100">
+                {integrity.map(({ label, count }) => (
+                  <div key={label} className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0">
+                    <dt className="text-sm text-slate-700">{label}</dt>
+                    <dd><Badge tone={count > 0 ? 'red' : 'slate'}>{fmtNum(count)}</Badge></dd>
+                  </div>
+                ))}
+              </dl>
+            </Card>
+            <Card title="Gestión académica">
+              <PortalLinks items={SECRETARIAT_LINKS} />
+            </Card>
+          </div>
+        </div>
       )}
     </>
   );
