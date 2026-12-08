@@ -5,9 +5,9 @@ import { ApiError } from '@/lib/api';
 
 export function Card({ className, children, title, actions, subtitle }: { className?: string; children: ReactNode; title?: ReactNode; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <section className={cn('rounded-xl border border-slate-200 bg-white shadow-sm', className)}>
+    <section className={cn('rounded-xl border border-slate-200 bg-white shadow-[0_1px_2px_rgba(15,23,42,0.04)]', className)}>
       {(title || actions) && (
-        <header className="flex flex-wrap items-start justify-between gap-2 border-b border-slate-100 px-5 py-3">
+        <header className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-200/80 px-4 py-4 sm:px-5">
           <div>
             <h2 className="text-[15px] font-semibold text-slate-900">{title}</h2>
             {subtitle && <p className="mt-0.5 text-sm text-slate-500">{subtitle}</p>}
@@ -15,17 +15,17 @@ export function Card({ className, children, title, actions, subtitle }: { classN
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </header>
       )}
-      <div className="p-5">{children}</div>
+      <div className="p-4 sm:p-5">{children}</div>
     </section>
   );
 }
 
 export function PageHeader({ title, subtitle, actions }: { title: string; subtitle?: ReactNode; actions?: ReactNode }) {
   return (
-    <div className="mb-6 flex flex-wrap items-end justify-between gap-3">
+    <div className="mb-6 flex flex-wrap items-end justify-between gap-3 pb-1">
       <div>
-        <h1 className="text-2xl font-semibold tracking-tight text-uleam-900">{title}</h1>
-        {subtitle && <p className="mt-1 max-w-3xl text-sm text-slate-600">{subtitle}</p>}
+        <h1 className="text-[1.75rem] font-semibold leading-tight tracking-tight text-uleam-900 sm:text-[2rem]">{title}</h1>
+        {subtitle && <p className="mt-2 max-w-3xl text-sm leading-6 text-slate-600">{subtitle}</p>}
       </div>
       {actions}
     </div>
@@ -35,7 +35,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
 type Variant = 'primary' | 'secondary' | 'danger' | 'ghost' | 'success';
 export function Button({ variant = 'primary', loading, className, children, ...p }: React.ButtonHTMLAttributes<HTMLButtonElement> & { variant?: Variant; loading?: boolean }) {
   const styles: Record<Variant, string> = {
-    primary: 'bg-uleam-600 text-white hover:bg-uleam-700 disabled:bg-uleam-200',
+    primary: 'bg-uleam-700 text-white shadow-sm hover:bg-uleam-800 disabled:bg-slate-200 disabled:text-slate-500',
     secondary: 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50 disabled:text-slate-400',
     danger: 'bg-red-600 text-white hover:bg-red-700 disabled:bg-red-200',
     success: 'bg-emerald-600 text-white hover:bg-emerald-700 disabled:bg-emerald-200',
@@ -45,7 +45,7 @@ export function Button({ variant = 'primary', loading, className, children, ...p
     <button
       {...p}
       disabled={p.disabled || loading}
-      className={cn('inline-flex items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-medium transition disabled:cursor-not-allowed', styles[variant], className)}
+      className={cn('inline-flex min-h-10 items-center justify-center gap-2 rounded-lg px-3.5 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed', styles[variant], className)}
     >
       {loading && <Loader2 className="h-4 w-4 animate-spin" />}
       {children}
@@ -69,10 +69,10 @@ export function TargetBadge({ target }: { target?: string | null }) {
 
 export function Stat({ label, value, hint, tone }: { label: string; value: ReactNode; hint?: ReactNode; tone?: 'good' | 'bad' | 'warn' }) {
   return (
-    <div className="rounded-xl border border-slate-200 bg-white p-4">
-      <div className="text-xs font-medium uppercase tracking-wide text-slate-500">{label}</div>
-      <div className={cn('mt-1 text-2xl font-semibold tabular-nums text-slate-900', tone === 'good' && 'text-emerald-700', tone === 'bad' && 'text-red-700', tone === 'warn' && 'text-amber-700')}>{value}</div>
-      {hint && <div className="mt-1 text-xs text-slate-500">{hint}</div>}
+    <div className="min-w-0 rounded-xl border border-slate-200 bg-white p-4 shadow-[0_1px_2px_rgba(15,23,42,0.04)] sm:p-5">
+      <div className="text-sm font-medium leading-5 text-slate-600">{label}</div>
+      <div className={cn('mt-2 break-words text-2xl font-semibold leading-tight tracking-tight tabular-nums text-uleam-900', tone === 'good' && 'text-emerald-700', tone === 'bad' && 'text-red-700', tone === 'warn' && 'text-amber-700')}>{value}</div>
+      {hint && <div className="mt-1.5 text-xs text-slate-500">{hint}</div>}
     </div>
   );
 }
@@ -118,18 +118,20 @@ export function Spinner({ label = 'Cargando' }: { label?: string }) {
 
 export function Table({ head, children, empty }: { head: ReactNode[]; children: ReactNode; empty?: boolean }) {
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full min-w-[560px] text-left text-sm">
+    <div className="overflow-x-auto rounded-lg border border-slate-200" role="region" tabIndex={0} aria-label="Tabla de información">
+      <table className="w-full min-w-[520px] text-left text-sm">
         <thead>
-          <tr className="border-b border-slate-200 text-xs uppercase tracking-wide text-slate-500">
+          <tr className="border-b border-slate-200 bg-slate-50 text-xs text-slate-700">
             {head.map((h, i) => (
-              <th key={i} className="px-3 py-2 font-medium">{h}</th>
+              <th key={i} scope="col" className="px-3 py-3 font-semibold">{h}</th>
             ))}
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">{children}</tbody>
+        <tbody className="divide-y divide-slate-100">
+          {children}
+          {empty && <tr><td colSpan={head.length} className="px-4 py-7 text-center text-slate-500">Sin registros.</td></tr>}
+        </tbody>
       </table>
-      {empty && <p className="py-6 text-center text-sm text-slate-500">Sin registros.</p>}
     </div>
   );
 }
@@ -144,7 +146,7 @@ export function Field({ label, children, hint }: { label: string; children: Reac
   );
 }
 
-export const inputCls = 'w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm focus:border-uleam-500 focus:outline-none focus:ring-2 focus:ring-uleam-100';
+export const inputCls = 'min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:border-uleam-500 focus:outline-none focus:ring-2 focus:ring-uleam-100 disabled:bg-slate-50';
 
 /** Hook de carga de datos con estado y recarga manual. */
 export function useLoad<T>(fn: () => Promise<T>, deps: unknown[] = []) {
