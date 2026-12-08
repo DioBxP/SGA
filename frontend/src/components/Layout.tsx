@@ -11,17 +11,24 @@ import { hosted } from '@/lib/deployment';
 import PortalBrand from '@/components/PortalBrand';
 
 type Item = { to: string; label: string; icon: LucideIcon };
-const NAV: Record<string, Item[]> = {
-  student: [
+const STUDENT_NAV: { title: string; items: Item[] }[] = [
+  { title: 'Académico', items: [
     { to: '/', label: 'Mi panel', icon: LayoutDashboard },
     { to: '/matricula', label: 'Matrícula', icon: BookOpenCheck },
     { to: '/notas', label: 'Notas e historial', icon: GraduationCap },
+  ] },
+  { title: 'Bienestar y servicios', items: [
     { to: '/becas', label: 'Becas', icon: HandCoins },
     { to: '/citas', label: 'Citas de bienestar', icon: Stethoscope },
     { to: '/gimnasio', label: 'Gimnasio', icon: Dumbbell },
+  ] },
+  { title: 'Mi cuenta', items: [
     { to: '/notificaciones', label: 'Notificaciones', icon: Bell },
     { to: '/sesiones', label: 'Mis sesiones', icon: KeyRound },
-  ],
+  ] },
+];
+
+const NAV: Record<string, Item[]> = {
   teacher: [{ to: '/', label: 'Mis paralelos y notas', icon: ClipboardList }],
   academic_admin: [
     { to: '/', label: 'Matrícula: estado', icon: LayoutDashboard },
@@ -56,7 +63,9 @@ export default function Layout() {
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const menuCloseButton = useRef<HTMLButtonElement>(null);
-  const items = NAV[user.role] ?? [];
+  const isStudent = user.role === 'student';
+  const sections = isStudent ? STUDENT_NAV : [{ title: '', items: NAV[user.role] ?? [] }];
+  const items = sections.flatMap((section) => section.items);
   const current = items.find((item) => item.to === pathname);
   const role = ROLE_LABEL[user.role];
   const initials = user.fullName.trim().split(/\s+/).slice(0, 2).map((word) => word[0]?.toUpperCase()).join('');
@@ -103,23 +112,28 @@ export default function Layout() {
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-            <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 py-5" aria-label="Menú principal">
-              {items.map((item) => (
-                <NavLink
-                  key={item.to}
-                  to={item.to}
-                  end={item.to === '/'}
-                  onClick={() => { if (open) closeMenu(); }}
-                  className={({ isActive }) => cn(
-                    'flex min-h-10 items-center gap-3 rounded-lg border px-3 text-sm font-medium transition-colors',
-                    isActive
-                      ? 'border-uleam-500/30 bg-uleam-500/25 text-white'
-                      : 'border-transparent text-slate-300 hover:bg-white/10 hover:text-white',
-                  )}
-                >
-                  <item.icon className="h-[17px] w-[17px] shrink-0" aria-hidden="true" />
-                  <span className="flex-1">{item.label}</span>
-                </NavLink>
+            <nav className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-5" aria-label="Menú principal">
+              {sections.map(({ title, items: links }) => (
+                <div key={title} className="space-y-1">
+                  {title && <p className="px-3 pb-1 text-xs font-semibold text-uleam-200">{title}</p>}
+                  {links.map((item) => (
+                    <NavLink
+                      key={item.to}
+                      to={item.to}
+                      end={item.to === '/'}
+                      onClick={() => { if (open) closeMenu(); }}
+                      className={({ isActive }) => cn(
+                        'flex min-h-10 items-center gap-3 rounded-lg border px-3 text-sm font-medium transition-colors',
+                        isActive
+                          ? 'border-uleam-500/30 bg-uleam-500/25 text-white'
+                          : 'border-transparent text-slate-300 hover:bg-white/10 hover:text-white',
+                      )}
+                    >
+                      <item.icon className="h-[17px] w-[17px] shrink-0" aria-hidden="true" />
+                      <span className="flex-1">{item.label}</span>
+                    </NavLink>
+                  ))}
+                </div>
               ))}
             </nav>
             <div className="shrink-0 border-t border-white/10 p-4">
@@ -151,12 +165,12 @@ export default function Layout() {
                 <Menu className="h-5 w-5" aria-hidden="true" />
               </button>
               <div className="flex min-w-0 items-center gap-2 text-sm">
-                <span className="hidden whitespace-nowrap text-slate-500 sm:block">Portal académico</span>
+                <span className="hidden whitespace-nowrap text-slate-500 sm:block">{isStudent ? 'Portal del estudiante' : 'Portal académico'}</span>
                 <ChevronRight className="hidden h-4 w-4 shrink-0 text-slate-400 sm:block" aria-hidden="true" />
                 <span className="truncate font-semibold text-slate-800">{current?.label ?? role}</span>
               </div>
             </div>
-            {user.role === 'student' && (
+            {isStudent && (
               <NavLink to="/notificaciones" aria-label="Notificaciones" className="rounded-lg border border-slate-200 p-2 text-slate-700 hover:border-uleam-200 hover:bg-uleam-50">
                 <Bell className="h-5 w-5" aria-hidden="true" />
               </NavLink>
