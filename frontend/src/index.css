@@ -7,6 +7,8 @@
 }
 
 body {
+  background: #f5f7fa;
+  color: #26364a;
   font-feature-settings: 'tnum' on, 'lnum' on;
 }
 

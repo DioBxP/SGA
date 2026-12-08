@@ -1,14 +1,16 @@
-import { NavLink, Outlet, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useEffect, useRef, useState } from 'react';
 import {
-  LayoutDashboard, BookOpenCheck, GraduationCap, HandCoins, Stethoscope, Dumbbell, ShieldCheck, LogOut, Menu, X, Users,
+  ChevronRight, LayoutDashboard, BookOpenCheck, GraduationCap, HandCoins, Stethoscope, Dumbbell, ShieldCheck, LogOut, Menu, X, Users,
   ClipboardList, TrendingUp, CalendarCheck2, GitBranch, Network, Activity, Gauge, Scale, Zap, History, KeyRound, Bell,
+  type LucideIcon,
 } from 'lucide-react';
 import { api, session } from '@/lib/api';
 import { cn, ROLE_LABEL } from '@/lib/utils';
 import { hosted } from '@/lib/deployment';
+import PortalBrand from '@/components/PortalBrand';
 
-type Item = { to: string; label: string; icon: any };
+type Item = { to: string; label: string; icon: LucideIcon };
 const NAV: Record<string, Item[]> = {
   student: [
     { to: '/', label: 'Mi panel', icon: LayoutDashboard },
@@ -36,10 +38,12 @@ const NAV: Record<string, Item[]> = {
   infra_admin: [
     { to: '/', label: 'Arquitectura en vivo', icon: Network },
     { to: '/migracion', label: 'Migración (Strangler Fig)', icon: GitBranch },
-    { to: '/stress-lab', label: 'Stress Lab', icon: Gauge },
-    { to: '/comparacion', label: 'Comparar arquitecturas', icon: Scale },
-    { to: '/monitoreo', label: 'Monitoreo', icon: Activity },
-    { to: '/fallos', label: 'Simulación de fallos', icon: Zap },
+    ...(!hosted ? [
+      { to: '/stress-lab', label: 'Stress Lab', icon: Gauge },
+      { to: '/comparacion', label: 'Comparar arquitecturas', icon: Scale },
+      { to: '/monitoreo', label: 'Monitoreo', icon: Activity },
+      { to: '/fallos', label: 'Simulación de fallos', icon: Zap },
+    ] : []),
     { to: '/eventos', label: 'Eventos y auditoría', icon: History },
     { to: '/seguridad', label: 'Seguridad y sesiones', icon: ShieldCheck },
   ],
@@ -48,57 +52,120 @@ const NAV: Record<string, Item[]> = {
 export default function Layout() {
   const user = session.user!;
   const nav = useNavigate();
+  const { pathname } = useLocation();
   const [open, setOpen] = useState(false);
+  const menuButton = useRef<HTMLButtonElement>(null);
+  const menuCloseButton = useRef<HTMLButtonElement>(null);
+  const items = NAV[user.role] ?? [];
+  const current = items.find((item) => item.to === pathname);
+  const role = ROLE_LABEL[user.role];
+  const initials = user.fullName.trim().split(/\s+/).slice(0, 2).map((word) => word[0]?.toUpperCase()).join('');
+
+  function closeMenu() {
+    setOpen(false);
+    menuButton.current?.focus();
+  }
+
+  useEffect(() => {
+    if (open) menuCloseButton.current?.focus();
+  }, [open]);
+
   const logout = async () => {
     await api.post('/auth/logout').catch(() => undefined);
     session.clear();
     nav('/login');
   };
-  const items = NAV[user.role] ?? [];
+
   return (
     <div className="min-h-screen">
+      <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">
+        Ir al contenido
+      </a>
       {!hosted && (
-        <div className="bg-amber-100 px-4 py-1.5 text-center text-xs font-medium text-amber-900">
-          Prototipo académico NO oficial · Asignatura Arquitectura del Computador · ULEAM · Datos ficticios
+        <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs font-medium text-amber-900">
+          Entorno académico de prueba · Datos ficticios
         </div>
       )}
-      <div className="flex">
-        <aside className={cn('fixed inset-y-0 left-0 z-30 w-64 transform border-r border-uleam-900/10 bg-uleam-900 pt-8 text-uleam-50 transition md:static md:translate-x-0', open ? 'translate-x-0' : '-translate-x-full')}>
-          <div className="px-5 pb-6">
-            <div className="text-lg font-bold tracking-tight text-white">SGA 2.0</div>
-            <div className="text-xs text-uleam-200">Sistema de Gestión Académica</div>
-          </div>
-          <nav className="space-y-0.5 px-3" aria-label="Navegación principal">
-            {items.map((i) => (
-              <NavLink
-                key={i.to}
-                to={i.to}
-                end={i.to === '/'}
-                onClick={() => setOpen(false)}
-                className={({ isActive }) => cn('flex items-center gap-3 rounded-lg px-3 py-2 text-sm text-uleam-100 hover:bg-white/10', isActive && 'bg-white/15 font-medium text-white')}
-              >
-                <i.icon className="h-4 w-4" /> {i.label}
-              </NavLink>
-            ))}
-          </nav>
-          <div className="absolute bottom-0 w-full border-t border-white/10 p-4 text-sm">
-            <div className="truncate font-medium text-white">{user.fullName}</div>
-            <div className="text-xs text-uleam-200">{ROLE_LABEL[user.role]} · {user.username}</div>
-            <button onClick={logout} className="mt-3 inline-flex items-center gap-2 text-xs text-uleam-100 hover:text-white">
-              <LogOut className="h-3.5 w-3.5" /> Cerrar sesión
-            </button>
+      <div className="mx-auto flex min-h-screen">
+        {open && <button className="fixed inset-0 z-30 bg-slate-950/60 lg:hidden" type="button" aria-label="Cerrar menú" tabIndex={-1} onClick={closeMenu} />}
+        <aside
+          id="portal-sidebar"
+          onKeyDown={(event) => { if (open && event.key === 'Escape') closeMenu(); }}
+          className={cn(
+            'fixed inset-y-0 left-0 z-40 w-[min(18rem,86vw)] shrink-0 text-white lg:sticky lg:top-0 lg:z-20 lg:block lg:h-[100dvh] lg:w-64',
+            open ? 'block' : 'hidden',
+          )}
+        >
+          <div className="flex h-full min-h-0 flex-col overflow-hidden border-r border-white/10 bg-uleam-900 shadow-xl lg:shadow-none">
+            <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-5">
+              <PortalBrand />
+              <button ref={menuCloseButton} type="button" className="rounded-lg p-2 text-uleam-200 hover:bg-white/10 lg:hidden" aria-label="Cerrar menú" onClick={closeMenu}>
+                <X className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+            <nav className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain px-3 py-5" aria-label="Menú principal">
+              {items.map((item) => (
+                <NavLink
+                  key={item.to}
+                  to={item.to}
+                  end={item.to === '/'}
+                  onClick={() => { if (open) closeMenu(); }}
+                  className={({ isActive }) => cn(
+                    'flex min-h-10 items-center gap-3 rounded-lg border px-3 text-sm font-medium transition-colors',
+                    isActive
+                      ? 'border-uleam-500/30 bg-uleam-500/25 text-white'
+                      : 'border-transparent text-slate-300 hover:bg-white/10 hover:text-white',
+                  )}
+                >
+                  <item.icon className="h-[17px] w-[17px] shrink-0" aria-hidden="true" />
+                  <span className="flex-1">{item.label}</span>
+                </NavLink>
+              ))}
+            </nav>
+            <div className="shrink-0 border-t border-white/10 p-4">
+              <div className="flex items-center gap-3">
+                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-xs font-semibold text-white" aria-hidden="true">{initials}</div>
+                <div className="min-w-0">
+                  <span className="block truncate text-sm font-semibold">{user.fullName}</span>
+                  <span className="block truncate text-xs text-uleam-200">{role}</span>
+                </div>
+              </div>
+              <button type="button" onClick={logout} className="mt-3 flex w-full items-center gap-2 rounded-lg py-2 pl-2 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white">
+                <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" /> Cerrar sesión
+              </button>
+            </div>
           </div>
         </aside>
-        {open && <div className="fixed inset-0 z-20 bg-black/30 md:hidden" onClick={() => setOpen(false)} />}
-        <main className="min-w-0 flex-1">
-          <div className="flex items-center gap-3 border-b border-slate-200 bg-white px-4 py-3 md:hidden">
-            <button onClick={() => setOpen(!open)} aria-label="Abrir menú">{open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}</button>
-            <span className="font-semibold text-uleam-900">SGA 2.0</span>
-          </div>
-          <div className="mx-auto max-w-7xl p-4 md:p-8">
+        <div className="min-w-0 flex-1">
+          <header className="sticky top-0 z-10 flex min-h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
+            <div className="flex min-w-0 items-center gap-3">
+              <button
+                ref={menuButton}
+                className="rounded-lg border border-slate-200 p-2 text-slate-700 hover:bg-slate-50 lg:hidden"
+                aria-controls="portal-sidebar"
+                aria-expanded={open}
+                aria-label="Abrir menú"
+                type="button"
+                onClick={() => setOpen(true)}
+              >
+                <Menu className="h-5 w-5" aria-hidden="true" />
+              </button>
+              <div className="flex min-w-0 items-center gap-2 text-sm">
+                <span className="hidden whitespace-nowrap text-slate-500 sm:block">Portal académico</span>
+                <ChevronRight className="hidden h-4 w-4 shrink-0 text-slate-400 sm:block" aria-hidden="true" />
+                <span className="truncate font-semibold text-slate-800">{current?.label ?? role}</span>
+              </div>
+            </div>
+            {user.role === 'student' && (
+              <NavLink to="/notificaciones" aria-label="Notificaciones" className="rounded-lg border border-slate-200 p-2 text-slate-700 hover:border-uleam-200 hover:bg-uleam-50">
+                <Bell className="h-5 w-5" aria-hidden="true" />
+              </NavLink>
+            )}
+          </header>
+          <main id="contenido" tabIndex={-1} className="mx-auto max-w-[92rem] px-4 pb-12 pt-6 focus:outline-none sm:px-6 lg:px-8 lg:pt-9">
             <Outlet />
-          </div>
-        </main>
+          </main>
+        </div>
       </div>
     </div>
   );

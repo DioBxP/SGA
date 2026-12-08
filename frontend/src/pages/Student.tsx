@@ -1,52 +1,84 @@
-import { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
-import { BookOpenCheck, Dumbbell, Stethoscope, HandCoins, Lock, CheckCircle2 } from 'lucide-react';
+import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
+import { BookOpenCheck, Dumbbell, Stethoscope, HandCoins, Lock, CheckCircle2, GraduationCap, Bell, Monitor } from 'lucide-react';
 import { api, call, session, ApiError } from '@/lib/api';
 import { Alert, Badge, Button, Card, ErrorAlert, Field, PageHeader, Spinner, Stat, Table, TargetBadge, inputCls, useLoad } from '@/components/ui';
 import { fmtDate, fmtDateTime, fmtNum, fmtTime, localDay } from '@/lib/utils';
+import { hosted } from '@/lib/deployment';
+import PortalLinks from '@/components/PortalLinks';
 
-// ------------------------------------------------------------------------------------- Panel
+const STUDENT_LINKS = [
+  { to: '/notas', label: 'Consultar calificaciones', icon: GraduationCap },
+  { to: '/citas', label: 'Agendar cita de bienestar', icon: Stethoscope },
+  { to: '/gimnasio', label: 'Reservar gimnasio', icon: Dumbbell },
+  { to: '/becas', label: 'Solicitar beca', icon: HandCoins },
+];
+
 export function StudentDashboard() {
-  const me = useLoad(() => api.get('/students/me'));
-  const summary = useLoad(() => api.get(`/grades/students/${session.user!.studentId}/summary`));
-  const mine = useLoad(() => api.get('/enrollment/mine'));
+  const student = useLoad(() => api.get('/students/me'));
+  const summary = useLoad(() => api.get('/grades/students/' + session.user!.studentId + '/summary'));
+  const enrollment = useLoad(() => api.get('/enrollment/mine'));
   const notes = useLoad(() => api.get('/notifications/mine'));
-  const s = me.data;
+  const info = student.data;
+  const studentName = info?.firstName ?? session.user?.fullName.split(' ')[0];
+  const recent = notes.data?.items?.slice(0, 5) ?? [];
+  const confirmed = enrollment.data?.items?.filter((item: any) => item.status === 'CONFIRMADA').length;
+
   return (
-    <>
-      <PageHeader title={s ? `Hola, ${s.firstName}` : 'Mi panel'} subtitle={s && `${s.code} · ${s.careerName ?? `Carrera ${s.careerId}`} · ${s.semester}.º semestre · ${s.status}`} />
-      <ErrorAlert error={me.error} />
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+    <div className="space-y-6">
+      <section className="overflow-hidden rounded-2xl border border-uleam-800 bg-uleam-900 bg-[radial-gradient(ellipse_at_top_right,_#1e507d_0%,_transparent_65%)] p-5 text-white sm:p-7">
+        <div className="flex flex-wrap items-end justify-between gap-5">
+          <div>
+            {enrollment.data?.period && <p className="mb-2 text-sm font-medium text-uleam-200">Período {enrollment.data.period}</p>}
+            <h1 className="text-3xl font-semibold tracking-tight sm:text-4xl">{studentName ? 'Hola, ' + studentName : 'Mi panel'}</h1>
+            {info && (
+              <div className="mt-3 flex flex-wrap items-center gap-x-3 gap-y-2 text-sm text-uleam-100">
+                <span>{info.careerName ?? 'Carrera ' + info.careerId}</span>
+                <span className="h-1 w-1 rounded-full bg-uleam-200" aria-hidden="true" />
+                <span>Semestre {info.semester}</span>
+                <span className="font-mono text-uleam-200">{info.code}</span>
+              </div>
+            )}
+          </div>
+          <Link to="/matricula" className="inline-flex min-h-10 items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-uleam-900 hover:bg-uleam-100">
+            <BookOpenCheck className="h-4 w-4" aria-hidden="true" /> Abrir matrícula
+          </Link>
+        </div>
+      </section>
+      <ErrorAlert error={student.error || summary.error || enrollment.error} />
+      <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 xl:grid-cols-4">
         <Stat label="Promedio general" value={fmtNum(summary.data?.average, 2)} hint="Asignaturas cerradas" />
         <Stat label="Asignaturas aprobadas" value={summary.data?.passedSubjectIds?.length ?? '—'} />
-        <Stat label={`Matrículas ${mine.data?.period ?? ''}`} value={mine.data?.items?.filter((e: any) => e.status === 'CONFIRMADA').length ?? '—'} />
-        <Stat label="Avisos sin leer" value={notes.data?.items?.filter((n: any) => !n.readAt).length ?? '—'} />
+        <Stat label="Matrículas confirmadas" value={confirmed ?? '—'} />
+        <Stat label="Avisos sin leer" value={notes.data?.items?.filter((item: any) => !item.readAt).length ?? '—'} />
       </div>
-      <div className="mt-6 grid gap-6 lg:grid-cols-3">
-        <Card title="Accesos rápidos" className="lg:col-span-1">
-          <div className="grid gap-2">
-            {[['/matricula', 'Matricularme', BookOpenCheck], ['/citas', 'Agendar cita médica', Stethoscope], ['/gimnasio', 'Reservar gimnasio', Dumbbell], ['/becas', 'Solicitar beca', HandCoins]].map(([to, l, I]: any) => (
-              <Link key={to} to={to} className="flex items-center gap-3 rounded-lg border border-slate-200 px-3 py-2.5 text-sm hover:border-uleam-300 hover:bg-uleam-50">
-                <I className="h-4 w-4 text-uleam-600" /> {l}
-              </Link>
-            ))}
-          </div>
-        </Card>
-        <Card title="Últimos avisos" className="lg:col-span-2" actions={<Link className="text-sm text-uleam-700" to="/notificaciones">Ver todos</Link>}>
-          {notes.loading ? <Spinner /> : (
+      <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(18rem,1fr)]">
+        <Card title="Últimos avisos" actions={<Link className="text-sm font-semibold text-uleam-700 hover:underline" to="/notificaciones">Ver todos</Link>}>
+          {notes.loading ? <Spinner /> : notes.error ? <ErrorAlert error={notes.error} /> : recent.length > 0 ? (
             <ul className="divide-y divide-slate-100">
-              {notes.data?.items?.slice(0, 6).map((n: any) => (
-                <li key={n.id} className="py-2.5">
-                  <div className="flex items-center gap-2 text-sm font-medium">{!n.readAt && <span className="h-2 w-2 rounded-full bg-uleam-500" />}{n.title} <Badge>{n.type}</Badge></div>
-                  <div className="text-sm text-slate-600">{n.body}</div>
-                  <div className="text-xs text-slate-400">{fmtDateTime(n.createdAt)}</div>
+              {recent.map((notice: any) => (
+                <li key={notice.id} className="flex gap-3 py-3 first:pt-0 last:pb-0">
+                  <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-uleam-50 text-uleam-700">
+                    <Bell className="h-4 w-4" aria-hidden="true" />
+                  </span>
+                  <div className="min-w-0">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <p className="break-words text-sm font-semibold text-slate-900">{notice.title}</p>
+                      {!notice.readAt && <Badge tone="blue">Sin leer</Badge>}
+                    </div>
+                    <p className="mt-1 text-sm leading-6 text-slate-600">{notice.body}</p>
+                    <time dateTime={notice.createdAt} className="text-xs text-slate-500">{fmtDateTime(notice.createdAt)}</time>
+                  </div>
                 </li>
               ))}
             </ul>
-          )}
+          ) : <p className="py-3 text-sm text-slate-600">Todavía no tienes avisos.</p>}
+        </Card>
+        <Card title="Trámites y servicios">
+          <PortalLinks items={STUDENT_LINKS} />
         </Card>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -103,14 +135,18 @@ export function EnrollmentPage() {
 
   return (
     <>
-      <PageHeader title={`Matrícula ${offer.data?.period ?? ''}`} subtitle="Elija un paralelo por asignatura. Los cupos se reservan de forma atómica: si dos estudiantes piden el último cupo, solo uno lo obtiene." />
+      <PageHeader
+        title="Matrícula"
+        subtitle="Consulta los cupos disponibles y elige un paralelo por asignatura."
+        actions={offer.data?.period ? <Badge tone="blue">Período {offer.data.period}</Badge> : undefined}
+      />
       <div className="mb-4 space-y-3">
         {lock && (lock.enforced
           ? <Alert tone="info" title="Matrícula abierta en este dispositivo"><Lock className="mr-1 inline h-3.5 w-3.5" />Otros dispositivos con su usuario no podrán matricular durante {Math.round(lock.expiresInSeconds / 60)} minutos.</Alert>
           : <Alert tone="warn" title="Control de dispositivo no activo">{lock.note ?? 'Redis no disponible: la base de datos sigue impidiendo duplicados.'}</Alert>)}
         <ErrorAlert error={lockErr} />
         {result && (result.ok
-          ? <Alert tone="success" title={result.msg}>Respondió: <TargetBadge target={result.target} /></Alert>
+          ? <Alert tone="success" title={result.msg}>{!hosted && result.target && <TargetBadge target={result.target} />}</Alert>
           : <ErrorAlert error={result.error} />)}
       </div>
       {offer.loading && !offer.data ? <Spinner /> : <ErrorAlert error={offer.error} />}
@@ -198,55 +234,118 @@ export function GradesPage() {
 }
 
 // ------------------------------------------------------------------------------------- Becas
+interface ScholarshipType {
+  id: number | string;
+  name: string;
+  minAverage: number | string;
+}
+
+interface ScholarshipApplication {
+  id: number | string;
+  typeName: string;
+  period: string;
+  averageSnapshot: number | string | null;
+  status: string;
+}
+
+const SCHOLARSHIP_STATUS: Record<string, string> = {
+  ENVIADA: 'Enviada',
+  PENDIENTE_VERIFICACION: 'Pendiente de verificación',
+  APROBADA: 'Aprobada',
+  RECHAZADA: 'Rechazada',
+};
+
 export function ScholarshipsPage() {
-  const types = useLoad(() => api.get('/scholarships/types'));
-  const mine = useLoad(() => api.get('/scholarships/applications/mine'));
+  const types = useLoad(() => api.get<{ items: ScholarshipType[] }>('/scholarships/types'));
+  const mine = useLoad(() => api.get<{ items: ScholarshipApplication[] }>('/scholarships/applications/mine'));
   const [typeId, setTypeId] = useState('');
-  const [just, setJust] = useState('');
-  const [msg, setMsg] = useState<any>(null);
-  const [loading, setLoading] = useState(false);
-  const submit = async () => {
-    setLoading(true);
+  const [justification, setJustification] = useState('');
+  const [status, setStatus] = useState('');
+  const [actionError, setActionError] = useState<unknown>(null);
+  const [submitting, setSubmitting] = useState(false);
+  const options = types.data?.items ?? [];
+  const selected = options.find((type) => String(type.id) === typeId);
+  const applications = mine.data?.items ?? [];
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!selected || submitting) return;
+
+    setSubmitting(true);
+    setActionError(null);
+    setStatus('');
     try {
-      const r = await call('POST', '/scholarships/applications', { typeId: Number(typeId), justification: just });
-      setMsg({ ok: true, status: r.data.status, target: r.target });
-      setJust('');
+      const application = await api.post<Pick<ScholarshipApplication, 'status'>>('/scholarships/applications', {
+        typeId: Number(selected.id),
+        justification: justification.trim(),
+      });
+      setStatus(application.status);
+      setTypeId('');
+      setJustification('');
       await mine.reload();
-    } catch (e) {
-      setMsg({ ok: false, error: e });
+    } catch (error) {
+      setActionError(error);
     } finally {
-      setLoading(false);
+      setSubmitting(false);
     }
-  };
+  }
+
   return (
     <>
-      <PageHeader title="Becas" subtitle="El promedio se verifica con el servicio de Calificaciones. Si no responde, la solicitud se guarda como pendiente de verificación." />
-      <div className="grid gap-6 lg:grid-cols-2">
+      <PageHeader title="Becas" subtitle="Solicita una beca y consulta el estado de tus trámites." />
+      <div className="grid items-start gap-5 xl:grid-cols-2">
         <Card title="Nueva solicitud">
-          <div className="space-y-3">
-            <Field label="Tipo de beca">
-              <select className={inputCls} value={typeId} onChange={(e) => setTypeId(e.target.value)}>
-                <option value="">Seleccione…</option>
-                {types.data?.items?.map((t: any) => <option key={t.id} value={t.id}>{t.name} (mín. {fmtNum(t.minAverage, 2)})</option>)}
-              </select>
-            </Field>
-            <Field label="Justificación"><textarea className={inputCls} rows={4} value={just} onChange={(e) => setJust(e.target.value)} maxLength={2000} /></Field>
-            {msg?.ok && <Alert tone={msg.status === 'PENDIENTE_VERIFICACION' ? 'warn' : 'success'} title={`Solicitud ${msg.status}`}>Respondió: <TargetBadge target={msg.target} /></Alert>}
-            {msg && !msg.ok && <ErrorAlert error={msg.error} />}
-            <Button disabled={!typeId} loading={loading} onClick={submit}>Enviar solicitud</Button>
-          </div>
+          {types.loading ? (
+            <Spinner label="Cargando tipos de beca" />
+          ) : types.error ? (
+            <ErrorAlert error={types.error} />
+          ) : options.length === 0 ? (
+            <p className="text-sm text-slate-600">En este momento no hay tipos de beca publicados.</p>
+          ) : (
+            <form onSubmit={submit} className="space-y-4">
+              <Field label="Tipo de beca">
+                <select className={inputCls} value={typeId} onChange={(event) => setTypeId(event.target.value)} disabled={submitting} required>
+                  <option value="" disabled>Selecciona un tipo de beca</option>
+                  {options.map((type) => <option key={type.id} value={type.id}>{type.name}</option>)}
+                </select>
+              </Field>
+              {selected && <p className="text-sm text-slate-600">Promedio mínimo requerido: <strong>{fmtNum(Number(selected.minAverage), 2)}</strong>.</p>}
+              <Field label="Justificación" hint="Opcional · Máximo 2.000 caracteres">
+                <textarea className={inputCls} rows={4} value={justification} onChange={(event) => setJustification(event.target.value)} maxLength={2000} disabled={submitting} />
+              </Field>
+              {status && (
+                <Alert tone="success" title="Solicitud registrada">
+                  {status === 'PENDIENTE_VERIFICACION' ? 'El promedio se verificará cuando el servicio de calificaciones esté disponible.' : (SCHOLARSHIP_STATUS[status] ?? status)}
+                </Alert>
+              )}
+              <ErrorAlert error={actionError} />
+              <Button type="submit" disabled={!selected} loading={submitting}>Enviar solicitud</Button>
+            </form>
+          )}
         </Card>
         <Card title="Mis solicitudes">
-          <Table head={['Beca', 'Período', 'Promedio', 'Estado']} empty={!mine.data?.items?.length}>
-            {mine.data?.items?.map((a: any) => (
-              <tr key={a.id}>
-                <td className="px-3 py-2">{a.typeName}</td>
-                <td className="px-3 py-2">{a.period}</td>
-                <td className="px-3 py-2">{fmtNum(a.averageSnapshot, 2)}</td>
-                <td className="px-3 py-2"><Badge tone={a.status === 'APROBADA' ? 'green' : a.status === 'RECHAZADA' ? 'red' : 'amber'}>{a.status}</Badge></td>
-              </tr>
-            ))}
-          </Table>
+          <ErrorAlert error={mine.error} />
+          {mine.loading && !mine.data ? (
+            <Spinner label="Cargando solicitudes" />
+          ) : applications.length > 0 ? (
+            <ul className="divide-y divide-slate-200">
+              {applications.map((application) => (
+                <li key={application.id} className="space-y-2 py-4 first:pt-0 last:pb-0">
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <p className="min-w-0 break-words text-sm font-semibold text-slate-900">{application.typeName}</p>
+                    <Badge tone={application.status === 'APROBADA' ? 'green' : application.status === 'RECHAZADA' ? 'red' : 'blue'}>
+                      {SCHOLARSHIP_STATUS[application.status] ?? application.status}
+                    </Badge>
+                  </div>
+                  <p className="text-sm text-slate-600">
+                    Período {application.period} · Promedio {application.averageSnapshot === null ? 'por verificar' : fmtNum(Number(application.averageSnapshot), 2)}
+                  </p>
+                </li>
+              ))}
+            </ul>
+          ) : !mine.error && (
+            <p className="text-sm text-slate-600">Todavía no has enviado solicitudes de beca.</p>
+          )}
         </Card>
       </div>
     </>
@@ -339,59 +438,170 @@ export const AppointmentsPage = () => <SlotBooking kind="welfare" />;
 export const GymPage = () => <SlotBooking kind="gym" />;
 
 // ------------------------------------------------------------------------------------- Notificaciones y sesiones
+interface StudentNotice {
+  id: number | string;
+  title: string;
+  type: string;
+  body: string;
+  createdAt: string;
+  readAt: string | null;
+}
+
 export function NotificationsPage() {
-  const notes = useLoad(() => api.get('/notifications/mine'));
-  const read = async (id: number) => {
-    await api.post(`/notifications/${id}/read`).catch(() => undefined);
-    await notes.reload();
-  };
+  const notes = useLoad(() => api.get<{ items: StudentNotice[] }>('/notifications/mine'));
+  const [reading, setReading] = useState<StudentNotice['id'] | null>(null);
+  const [readError, setReadError] = useState<unknown>(null);
+  const items = notes.data?.items ?? [];
+
+  async function markRead(id: StudentNotice['id']) {
+    if (reading !== null) return;
+    setReading(id);
+    setReadError(null);
+    try {
+      await api.post('/notifications/' + id + '/read');
+      const readAt = new Date().toISOString();
+      notes.setData((current) => current && ({
+        items: current.items.map((notice) => notice.id === id ? { ...notice, readAt } : notice),
+      }));
+    } catch (error) {
+      setReadError(error);
+    } finally {
+      setReading(null);
+    }
+  }
+
   return (
     <>
-      <PageHeader title="Notificaciones" subtitle="Avisos generados por eventos de matrícula, notas, citas, gimnasio y becas." />
+      <PageHeader title="Notificaciones" subtitle="Consulta los avisos de tus trámites académicos y de bienestar." />
       <Card>
-        {notes.loading ? <Spinner /> : (
-          <ul className="divide-y divide-slate-100">
-            {notes.data?.items?.map((n: any) => (
-              <li key={n.id} className="flex items-start justify-between gap-4 py-3">
-                <div>
-                  <div className="text-sm font-medium">{n.title} <Badge>{n.type}</Badge></div>
-                  <div className="text-sm text-slate-600">{n.body}</div>
-                  <div className="text-xs text-slate-400">{fmtDateTime(n.createdAt)}</div>
+        <ErrorAlert error={readError || notes.error} />
+        {notes.loading && !notes.data ? (
+          <Spinner label="Cargando notificaciones" />
+        ) : items.length > 0 ? (
+          <ul className="divide-y divide-slate-200">
+            {items.map((notice) => (
+              <li key={notice.id} className="flex flex-wrap items-start gap-3 py-4 first:pt-0 last:pb-0 sm:flex-nowrap">
+                <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-uleam-50 text-uleam-700" aria-hidden="true">
+                  <Bell className="h-4 w-4" />
+                </span>
+                <div className="min-w-[min(13rem,100%)] flex-1 space-y-1">
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="break-words text-sm font-semibold text-slate-900">{notice.title}</p>
+                    <Badge>{notice.type}</Badge>
+                    {!notice.readAt && <Badge tone="blue">Sin leer</Badge>}
+                  </div>
+                  <p className="break-words text-sm leading-6 text-slate-600">{notice.body}</p>
+                  <time dateTime={notice.createdAt} className="block text-xs text-slate-500">{fmtDateTime(notice.createdAt)}</time>
                 </div>
-                {!n.readAt && <Button variant="ghost" onClick={() => read(n.id)}>Marcar leída</Button>}
+                {!notice.readAt && (
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    loading={reading === notice.id}
+                    disabled={reading !== null}
+                    onClick={() => void markRead(notice.id)}
+                  >
+                    Marcar como leída
+                  </Button>
+                )}
               </li>
             ))}
           </ul>
+        ) : !notes.error && (
+          <p className="text-sm text-slate-600">Todavía no tienes notificaciones.</p>
         )}
       </Card>
     </>
   );
 }
 
+interface StudentSession {
+  id: string;
+  deviceLabel: string | null;
+  ip: string | null;
+  createdAt: string;
+}
+
 export function SessionsPage() {
-  const s = useLoad(() => api.get('/auth/sessions'));
-  const revoke = async (id: string) => {
-    await api.del(`/auth/sessions/${id}`).catch(() => undefined);
-    await s.reload();
-  };
+  const navigate = useNavigate();
+  const sessions = useLoad(() => api.get<{ sessions: StudentSession[]; enforced: boolean; limit: number | null }>('/auth/sessions'));
+  const identity = useLoad(() => api.get<{ sessionId: string }>('/auth/me'));
+  const [closing, setClosing] = useState<string | null>(null);
+  const [closeError, setCloseError] = useState<unknown>(null);
+  const devices = sessions.data?.sessions ?? [];
+  const currentSessionId = identity.data?.sessionId;
+
+  async function revoke(id: string) {
+    if (closing !== null) return;
+    setClosing(id);
+    setCloseError(null);
+    try {
+      await api.del('/auth/sessions/' + id);
+      if (id === currentSessionId) {
+        session.clear();
+        navigate('/login', { replace: true });
+        return;
+      }
+      sessions.setData((current) => current && ({ ...current, sessions: current.sessions.filter((item) => item.id !== id) }));
+    } catch (error) {
+      setCloseError(error);
+    } finally {
+      setClosing(null);
+    }
+  }
+
   return (
     <>
-      <PageHeader title="Mis sesiones y dispositivos" subtitle="Cierre las sesiones que no reconozca. El servicio nuevo de Autenticación las revoca al instante; el monolito no puede hacerlo." />
-      {s.data && (s.data.enforced
-        ? <Alert tone="info">Límite de sesiones activas: <b>{s.data.limit}</b>.</Alert>
-        : <Alert tone="warn">Autenticación aún responde desde el monolito: no hay límite de sesiones ni revocación inmediata.</Alert>)}
-      <Card className="mt-4">
-        <Table head={['Dispositivo', 'IP', 'Inicio', '']} empty={!s.data?.sessions?.length}>
-          {s.data?.sessions?.map((x: any) => (
-            <tr key={x.id}>
-              <td className="px-3 py-2">{x.deviceLabel ?? 'Desconocido'}</td>
-              <td className="px-3 py-2 font-mono text-xs">{x.ip}</td>
-              <td className="px-3 py-2">{fmtDateTime(x.createdAt)}</td>
-              <td className="px-3 py-2 text-right"><Button variant="ghost" onClick={() => revoke(x.id)}>Cerrar</Button></td>
-            </tr>
-          ))}
-        </Table>
-      </Card>
+      <PageHeader title="Mis sesiones y dispositivos" subtitle="Revisa dónde tienes una sesión activa y cierra las que no reconozcas." />
+      <div className="space-y-4">
+        {sessions.data && (
+          sessions.data.enforced
+            ? <Alert tone="info">Sesiones activas: <strong>{devices.length} de {sessions.data.limit}</strong>.</Alert>
+            : <Alert tone="warn">En este entorno, el acceso de otros dispositivos puede seguir vigente hasta que expire su sesión.</Alert>
+        )}
+        <Card title="Dispositivos conectados">
+          <ErrorAlert error={closeError || sessions.error || identity.error} />
+          {sessions.loading && !sessions.data ? (
+            <Spinner label="Cargando sesiones" />
+          ) : devices.length > 0 ? (
+            <ul className="divide-y divide-slate-200">
+              {devices.map((device) => {
+                const current = device.id === currentSessionId;
+                const address = device.ip?.split(',')[0].trim();
+                return (
+                  <li key={device.id} className="flex flex-wrap items-start justify-between gap-3 py-4 first:pt-0 last:pb-0 sm:flex-nowrap">
+                    <div className="flex min-w-0 gap-3">
+                      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-uleam-50 text-uleam-700" aria-hidden="true">
+                        <Monitor className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0 space-y-1">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <p className="break-words text-sm font-semibold text-slate-900">{device.deviceLabel ?? 'Dispositivo sin nombre'}</p>
+                          {current && <Badge tone="blue">Este dispositivo</Badge>}
+                        </div>
+                        <p className="text-xs leading-5 text-slate-600">
+                          Inicio {fmtDateTime(device.createdAt)}{address && <span> · IP <code className="break-all">{address}</code></span>}
+                        </p>
+                      </div>
+                    </div>
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      disabled={closing !== null || !currentSessionId}
+                      loading={closing === device.id}
+                      onClick={() => void revoke(device.id)}
+                    >
+                      {current ? 'Cerrar esta sesión' : 'Cerrar sesión'}
+                    </Button>
+                  </li>
+                );
+              })}
+            </ul>
+          ) : !sessions.error && (
+            <p className="text-sm text-slate-600">No hay sesiones activas para mostrar.</p>
+          )}
+        </Card>
+      </div>
     </>
   );
 }
