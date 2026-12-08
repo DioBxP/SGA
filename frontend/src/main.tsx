@@ -56,10 +56,14 @@ function RoleRoutes() {
     <>
       <Route index element={<ArchitecturePage />} />
       <Route path="migracion" element={<MigrationPage />} />
-      <Route path="stress-lab" element={<StressLabPage />} />
-      <Route path="comparacion" element={<ComparisonPage />} />
-      <Route path="monitoreo" element={<MonitoringPage />} />
-      <Route path="fallos" element={<FaultsPage />} />
+      {!hosted && (
+        <>
+          <Route path="stress-lab" element={<StressLabPage />} />
+          <Route path="comparacion" element={<ComparisonPage />} />
+          <Route path="monitoreo" element={<MonitoringPage />} />
+          <Route path="fallos" element={<FaultsPage />} />
+        </>
+      )}
       <Route path="eventos" element={<EventsPage />} />
       <Route path="seguridad" element={<SecurityPage />} />
     </>
