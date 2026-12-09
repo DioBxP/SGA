@@ -3,7 +3,7 @@ import { GraduationCap } from 'lucide-react';
 export default function PortalBrand() {
   return (
     <div className="flex items-center gap-3">
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/15 bg-uleam-500/30 text-white">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-white/15 bg-gradient-to-br from-uleam-500/60 to-uleam-700/40 text-white shadow-inner">
         <GraduationCap className="h-6 w-6" aria-hidden="true" />
       </span>
       <span>

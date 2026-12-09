@@ -1,5 +1,7 @@
 # SGA 2.0 · ULEAM — Migración progresiva con Strangler Fig
 
+[![CI](https://github.com/DioBxP/SGA/actions/workflows/ci.yml/badge.svg)](https://github.com/DioBxP/SGA/actions/workflows/ci.yml)
+
 > Prototipo académico **no oficial** · Asignatura Arquitectura del Computador · Universidad Laica Eloy Alfaro de Manabí · Datos ficticios
 
 Sistema de gestión académica (matrícula, calificaciones, promoción, bienestar, becas y gimnasio) que reemplaza **por partes** un monolito anticuado por 10 microservicios, sin apagar nunca el sistema, y una herramienta propia (**SGA Stress Lab**) para medir qué pasa cuando 500 o 1000 estudiantes se matriculan a la vez. Todo corre en local, sin servicios en la nube.
@@ -63,6 +65,8 @@ npm ci && npm run build
 npm run test:unit
 bash scripts/local-start.sh && REPORT_DIR=tests/reports npm run test:all
 ```
+
+**Integración continua:** cada push a `main` y cada Pull Request ejecutan [GitHub Actions](.github/workflows/ci.yml): compilación del backend y pruebas unitarias, verificación de tipos y compilación del frontend, validación de `docker-compose` (local y servidor) y construcción de las tres imágenes Docker. Las pruebas de integración necesitan el stack completo y se corren en local.
 
 ## Documentación
 

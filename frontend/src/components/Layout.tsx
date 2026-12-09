@@ -9,6 +9,7 @@ import { api, session } from '@/lib/api';
 import { cn, ROLE_LABEL } from '@/lib/utils';
 import { hosted } from '@/lib/deployment';
 import PortalBrand from '@/components/PortalBrand';
+import { PageIconContext } from '@/components/ui';
 
 type Item = { to: string; label: string; icon: LucideIcon };
 const STUDENT_NAV: { title: string; items: Item[] }[] = [
@@ -90,11 +91,6 @@ export default function Layout() {
       <a href="#contenido" className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-lg focus:bg-white focus:px-4 focus:py-2">
         Ir al contenido
       </a>
-      {!hosted && (
-        <div className="border-b border-amber-200 bg-amber-50 px-4 py-2 text-center text-xs font-medium text-amber-900">
-          Entorno académico de prueba · Datos ficticios
-        </div>
-      )}
       <div className="mx-auto flex min-h-screen">
         {open && <button className="fixed inset-0 z-30 bg-slate-950/60 lg:hidden" type="button" aria-label="Cerrar menú" tabIndex={-1} onClick={closeMenu} />}
         <aside
@@ -105,7 +101,7 @@ export default function Layout() {
             open ? 'block' : 'hidden',
           )}
         >
-          <div className="flex h-full min-h-0 flex-col overflow-hidden border-r border-white/10 bg-uleam-900 shadow-xl lg:shadow-none">
+          <div className="flex h-full min-h-0 flex-col overflow-hidden border-r border-white/10 bg-gradient-to-b from-uleam-900 via-uleam-900 to-uleam-950 shadow-xl lg:shadow-none">
             <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-5">
               <PortalBrand />
               <button ref={menuCloseButton} type="button" className="rounded-lg p-2 text-uleam-200 hover:bg-white/10 lg:hidden" aria-label="Cerrar menú" onClick={closeMenu}>
@@ -115,7 +111,7 @@ export default function Layout() {
             <nav className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-5" aria-label="Menú principal">
               {sections.map(({ title, items: links }) => (
                 <div key={title} className="space-y-1">
-                  {title && <p className="px-3 pb-1 text-xs font-semibold text-uleam-200">{title}</p>}
+                  {title && <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-uleam-300/90">{title}</p>}
                   {links.map((item) => (
                     <NavLink
                       key={item.to}
@@ -123,13 +119,14 @@ export default function Layout() {
                       end={item.to === '/'}
                       onClick={() => { if (open) closeMenu(); }}
                       className={({ isActive }) => cn(
-                        'flex min-h-10 items-center gap-3 rounded-lg border px-3 text-sm font-medium transition-colors',
+                        'group relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors',
+                        'before:absolute before:-left-3 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-uleam-200 before:opacity-0 before:transition-opacity',
                         isActive
-                          ? 'border-uleam-500/30 bg-uleam-500/25 text-white'
-                          : 'border-transparent text-slate-300 hover:bg-white/10 hover:text-white',
+                          ? 'bg-white/[0.12] text-white ring-1 ring-inset ring-white/10 before:opacity-100'
+                          : 'text-slate-300 hover:bg-white/[0.06] hover:text-white',
                       )}
                     >
-                      <item.icon className="h-[17px] w-[17px] shrink-0" aria-hidden="true" />
+                      <item.icon className="h-[17px] w-[17px] shrink-0 opacity-80 transition-opacity group-hover:opacity-100 group-aria-[current=page]:opacity-100" aria-hidden="true" />
                       <span className="flex-1">{item.label}</span>
                     </NavLink>
                   ))}
@@ -138,7 +135,7 @@ export default function Layout() {
             </nav>
             <div className="shrink-0 border-t border-white/10 p-4">
               <div className="flex items-center gap-3">
-                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-white/10 text-xs font-semibold text-white" aria-hidden="true">{initials}</div>
+                <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-uleam-400 to-uleam-600 text-xs font-semibold text-white ring-2 ring-white/10" aria-hidden="true">{initials}</div>
                 <div className="min-w-0">
                   <span className="block truncate text-sm font-semibold">{user.fullName}</span>
                   <span className="block truncate text-xs text-uleam-200">{role}</span>
@@ -151,7 +148,12 @@ export default function Layout() {
           </div>
         </aside>
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-10 flex min-h-16 items-center justify-between gap-3 border-b border-slate-200 bg-white px-4 sm:px-6 lg:px-8">
+          {!hosted && (
+            <div className="border-b border-amber-200/80 bg-amber-50 px-4 py-1.5 text-center text-xs font-medium text-amber-900">
+              Entorno académico de prueba · Datos ficticios
+            </div>
+          )}
+          <header className="sticky top-0 z-10 flex min-h-16 items-center justify-between gap-3 border-b border-slate-200/80 bg-white/85 px-4 backdrop-blur-md supports-[backdrop-filter]:bg-white/75 sm:px-6 lg:px-8">
             <div className="flex min-w-0 items-center gap-3">
               <button
                 ref={menuButton}
@@ -177,7 +179,11 @@ export default function Layout() {
             )}
           </header>
           <main id="contenido" tabIndex={-1} className="mx-auto max-w-[92rem] px-4 pb-12 pt-6 focus:outline-none sm:px-6 lg:px-8 lg:pt-9">
-            <Outlet />
+            <PageIconContext.Provider value={current?.icon ?? null}>
+              <div key={pathname} className="animate-fade-in">
+                <Outlet />
+              </div>
+            </PageIconContext.Provider>
           </main>
         </div>
       </div>
