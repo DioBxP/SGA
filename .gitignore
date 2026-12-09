@@ -6,3 +6,4 @@ logs/
 tests/reports/
 frontend/dist/
 *.log
+*.tsbuildinfo

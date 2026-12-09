@@ -22,9 +22,11 @@ export function StudentPageHeader({ title, description, icon: Icon, actions }: {
   actions?: ReactNode;
 }) {
   return (
-    <header className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-uleam-100 bg-white px-4 py-5 sm:px-6">
+    <header className="mb-6 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-slate-200/90 bg-white px-4 py-5 shadow-card sm:px-6">
       <div className="flex min-w-0 items-center gap-3 sm:gap-4">
-        <StudentIcon icon={Icon} />
+        <span className="grid h-12 w-12 shrink-0 place-items-center rounded-xl bg-gradient-to-br from-uleam-600 to-uleam-800 text-white shadow-sm ring-1 ring-inset ring-white/10" aria-hidden="true">
+          <Icon className="h-[22px] w-[22px]" />
+        </span>
         <div className="min-w-0">
           <h1 className="text-2xl font-bold tracking-tight text-uleam-900 sm:text-3xl">{title}</h1>
           <p className="mt-1 text-sm leading-6 text-slate-600">{description}</p>
@@ -50,7 +52,7 @@ export function StudentEmpty({ icon, title, description, action }: {
   action?: ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-slate-200 bg-slate-50 px-4 py-7 text-center">
+    <div className="flex flex-col items-center gap-2 rounded-xl border border-dashed border-slate-300/80 bg-slate-50/70 px-4 py-8 text-center">
       <StudentIcon icon={icon} />
       <p className="text-sm font-semibold text-slate-900">{title}</p>
       {description && <p className="max-w-sm text-sm text-slate-600">{description}</p>}

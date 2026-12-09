@@ -1,7 +1,7 @@
 import { useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import {
-  ArrowRight, Bell, BookOpenCheck, CalendarDays, ClipboardList, Dumbbell, GraduationCap, HandCoins, KeyRound, Monitor, Stethoscope,
+  ArrowRight, Award, Bell, BookOpenCheck, CalendarDays, ClipboardList, Dumbbell, GraduationCap, HandCoins, KeyRound, Monitor, Stethoscope, TrendingUp,
 } from 'lucide-react';
 import { api, session } from '@/lib/api';
 import { Alert, Badge, Button, Card, ErrorAlert, Field, Spinner, Stat, Table, inputCls, useLoad } from '@/components/ui';
@@ -60,8 +60,9 @@ export function StudentDashboard() {
 
   return (
     <div className="space-y-6">
-      <section className="relative overflow-hidden rounded-2xl bg-uleam-900 px-5 py-7 text-white sm:px-8 sm:py-9">
+      <section className="relative overflow-hidden rounded-2xl bg-uleam-900 px-5 py-7 text-white shadow-pop sm:px-8 sm:py-9">
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_#26629b_0%,_transparent_70%)]" aria-hidden="true" />
+        <div className="pointer-events-none absolute -right-20 -top-28 hidden h-80 w-80 rounded-full border border-white/10 ring-[40px] ring-white/[0.03] sm:block" aria-hidden="true" />
         <div className="relative flex flex-wrap items-end justify-between gap-5">
           <div>
             {enrollment.data?.period && (
@@ -78,30 +79,30 @@ export function StudentDashboard() {
               </div>
             )}
           </div>
-          <Link to="/matricula" className="inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-uleam-900 hover:bg-uleam-100">
+          <Link to="/matricula" className="group inline-flex min-h-11 items-center justify-center gap-2 rounded-lg bg-white px-4 py-2 text-sm font-semibold text-uleam-900 shadow-sm transition-colors hover:bg-uleam-50">
             <BookOpenCheck className="h-4 w-4" aria-hidden="true" /> Ir a matrícula <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
       </section>
       <StudentLoadError error={student.error || summary.error} retry={() => void Promise.all([student.reload(), summary.reload()])} />
-      <div className="grid grid-cols-1 gap-3 min-[400px]:grid-cols-2 xl:grid-cols-4">
-        <Stat label="Promedio general" value={formatDecimal(summary.data?.average)} hint="Asignaturas con nota final" />
-        <Stat label="Asignaturas aprobadas" value={summary.data?.passedSubjectIds?.length ?? '—'} />
-        <Stat label="Matrículas confirmadas" value={confirmed?.length ?? '—'} hint="Período actual" />
-        <Stat label="Avisos sin leer" value={unread ?? '—'} />
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+        <Stat icon={TrendingUp} label="Promedio general" value={formatDecimal(summary.data?.average)} hint="Asignaturas con nota final" />
+        <Stat icon={Award} label="Asignaturas aprobadas" value={summary.data?.passedSubjectIds?.length ?? '—'} />
+        <Stat icon={BookOpenCheck} label="Matrículas confirmadas" value={confirmed?.length ?? '—'} hint="Período actual" />
+        <Stat icon={Bell} label="Avisos sin leer" value={unread ?? '—'} />
       </div>
       <section aria-labelledby="student-services">
         <h2 id="student-services" className="mb-3 text-lg font-bold text-uleam-900">Accesos rápidos</h2>
         <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {STUDENT_LINKS.map(({ to, label, description, icon }) => (
             <li key={to}>
-              <Link to={to} className="group flex h-full items-center gap-3 rounded-xl border border-slate-200 bg-white p-3 hover:border-uleam-200 hover:bg-uleam-50/60">
+              <Link to={to} className="group flex h-full items-center gap-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-card transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-uleam-200 hover:shadow-card-hover">
                 <StudentIcon icon={icon} />
                 <span className="min-w-0 flex-1">
                   <span className="block text-sm font-semibold text-slate-900">{label}</span>
                   <span className="mt-0.5 block text-xs leading-5 text-slate-600">{description}</span>
                 </span>
-                <ArrowRight className="h-4 w-4 shrink-0 text-uleam-700" aria-hidden="true" />
+                <ArrowRight className="h-4 w-4 shrink-0 text-uleam-700 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
               </Link>
             </li>
           ))}

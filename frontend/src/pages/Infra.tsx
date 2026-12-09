@@ -1,6 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
 import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, BarChart, Bar } from 'recharts';
-import { Download, Play, Square, RotateCcw, ShieldCheck, ArrowRightLeft } from 'lucide-react';
+import { Download, Play, Square, RotateCcw, ShieldCheck, ArrowRightLeft, GitBranch, Server, Database, Layers, Users, Send, Timer, AlertOctagon, Gauge, Cable } from 'lucide-react';
 import { api } from '@/lib/api';
 import { Alert, Badge, Button, Card, ErrorAlert, Field, PageHeader, Spinner, Stat, Table, inputCls, useLoad, usePoll } from '@/components/ui';
 import { DOMAIN_LABEL, fmtDateTime, fmtNum, cn } from '@/lib/utils';
@@ -27,11 +27,11 @@ export function ArchitecturePage() {
     <>
       <PageHeader title="Arquitectura en vivo" subtitle="Cada solicitud entra por NGINX y el API Gateway decide, por dominio, si la atiende el monolito o el servicio nuevo. Se actualiza cada 4 segundos." />
       <ErrorAlert error={routes.error || health.error} />
-      <div className="mb-6 grid gap-4 sm:grid-cols-4">
-        <Stat label="Dominios migrados" value={`${items.filter((r: any) => r.target === 'new').length} / ${items.length}`} />
-        <Stat label="Monolito" value={legacyUp ? 'Operativo' : 'Detenido'} tone={legacyUp ? 'good' : 'bad'} hint={`${health.data?.legacy?.ms ?? '—'} ms`} />
-        <Stat label="Redis" value={health.data?.redis ?? '—'} tone={health.data?.redis === 'UP' ? 'good' : 'bad'} />
-        <Stat label="Instancias de Matrículas activas" value={`${status('enrollment').up} / ${status('enrollment').total}`} />
+      <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <Stat icon={GitBranch} label="Dominios migrados" value={`${items.filter((r: any) => r.target === 'new').length} / ${items.length}`} />
+        <Stat icon={Server} label="Monolito" value={legacyUp ? 'Operativo' : 'Detenido'} tone={legacyUp ? 'good' : 'bad'} hint={`${health.data?.legacy?.ms ?? '—'} ms`} />
+        <Stat icon={Database} label="Redis" value={health.data?.redis ?? '—'} tone={health.data?.redis === 'UP' ? 'good' : 'bad'} />
+        <Stat icon={Layers} label="Instancias de Matrículas activas" value={`${status('enrollment').up} / ${status('enrollment').total}`} />
       </div>
       <Card title="Diagrama del sistema">
         <div className="overflow-x-auto">
@@ -280,11 +280,11 @@ function LivePanel({ live }: { live: any }) {
   const p = live.partial;
   return (
     <Card title={`En ejecución · ${live.params.vus} VUs · ${live.params.profile}/${live.params.operation} · ${live.params.architecture}`} subtitle={`${live.phase} · ${live.elapsedSeconds} s · motor ${live.engine}`}>
-      <div className="mb-4 grid gap-3 sm:grid-cols-4">
-        <Stat label="VUs activos" value={live.vus} />
-        <Stat label="Solicitudes" value={fmtNum(p?.requests)} />
-        <Stat label="p95 (ms)" value={fmtNum(p?.latencyMs?.p95)} />
-        <Stat label="Errores técnicos" value={fmtNum(p?.outcomes?.technical)} tone={p?.outcomes?.technical ? 'bad' : 'good'} />
+      <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
+        <Stat icon={Users} label="VUs activos" value={live.vus} />
+        <Stat icon={Send} label="Solicitudes" value={fmtNum(p?.requests)} />
+        <Stat icon={Timer} label="p95 (ms)" value={fmtNum(p?.latencyMs?.p95)} />
+        <Stat icon={AlertOctagon} label="Errores técnicos" value={fmtNum(p?.outcomes?.technical)} tone={p?.outcomes?.technical ? 'bad' : 'good'} />
       </div>
       <SeriesChart points={live.points} />
       {live.log?.length > 0 && <pre className="mt-3 max-h-32 overflow-auto rounded-lg bg-slate-900 p-3 text-xs text-slate-100">{live.log.join('\n')}</pre>}
@@ -354,7 +354,7 @@ function RunDetail({ run, onClose }: { run: any; onClose: () => void }) {
         <a className="inline-flex items-center gap-1 text-sm text-uleam-700" href="#" onClick={(e) => { e.preventDefault(); void download(run.id, 'json'); }}><Download className="h-4 w-4" />JSON</a>
         <Button variant="ghost" onClick={onClose}>Cerrar</Button></>}>
       {run.error && <Alert tone="error">{run.error}</Alert>}
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Solicitudes" value={fmtNum(s.requests)} hint={`${fmtNum(s.rps, 1)} por segundo`} />
         <Stat label="p50 / p95 / p99 (ms)" value={`${fmtNum(s.latencyMs?.p50)} / ${fmtNum(s.latencyMs?.p95)} / ${fmtNum(s.latencyMs?.p99)}`} hint={`promedio ${fmtNum(s.latencyMs?.avg)} · máx ${fmtNum(s.latencyMs?.max)}`} />
         <Stat label="Éxitos" value={fmtNum(s.outcomes?.ok)} tone="good" hint={`repeticiones idempotentes ${s.outcomes?.replay ?? 0}`} />
@@ -488,11 +488,11 @@ export function MonitoringPage() {
       <ErrorAlert error={snap.error} />
       {!p ? <Spinner /> : (
         <>
-          <div className="grid gap-4 sm:grid-cols-4">
-            <Stat label="Solicitudes/s (gateway)" value={fmtNum(p.rps, 1)} />
-            <Stat label="p95 (ms)" value={fmtNum(p.p95)} />
-            <Stat label="Conexiones a PostgreSQL" value={fmtNum(p.dbConnections)} />
-            <Stat label="Errores 5xx (último intervalo)" value={fmtNum(p.errors5xx)} tone={p.errors5xx ? 'bad' : 'good'} />
+          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+            <Stat icon={Gauge} label="Solicitudes/s (gateway)" value={fmtNum(p.rps, 1)} />
+            <Stat icon={Timer} label="p95 (ms)" value={fmtNum(p.p95)} />
+            <Stat icon={Cable} label="Conexiones a PostgreSQL" value={fmtNum(p.dbConnections)} />
+            <Stat icon={AlertOctagon} label="Errores 5xx (último intervalo)" value={fmtNum(p.errors5xx)} tone={p.errors5xx ? 'bad' : 'good'} />
           </div>
           <Card title="Procesos" className="mt-6">
             <Table head={['Proceso', 'Estado', 'CPU %', 'RAM (MB)', 'En curso', 'En espera', 'Pool BD esperando']}>

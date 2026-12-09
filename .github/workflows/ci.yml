@@ -1,0 +1,128 @@
+# Integración continua del SGA 2.0
+# En cada push a main y en cada Pull Request:
+#   1. Backend: instala, compila los 10 servicios + gateway + Stress Lab y corre las pruebas unitarias.
+#   2. Frontend: verifica tipos y compila la SPA.
+#   3. Docker: construye las imágenes (backend, Stress Lab y NGINX) y valida docker-compose.
+# Las pruebas de integración (contratos, concurrencia, fallos…) necesitan el stack completo
+# levantado y se ejecutan en local con `npm run test:all` (ver README).
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  NODE_VERSION: "22"
+
+jobs:
+  backend:
+    name: Backend · compilar y pruebas unitarias
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci --no-audit --no-fund
+
+      - name: Compilar (libs/common, servicios, gateway, Stress Lab)
+        run: npm run build
+
+      - name: Pruebas unitarias
+        run: npm run test:unit
+
+  frontend:
+    name: Frontend · tipos y compilación
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Instalar dependencias
+        run: npm ci --no-audit --no-fund
+
+      - name: Verificar tipos y compilar
+        run: npm run build
+
+      - name: Resumen del bundle
+        run: |
+          {
+            echo "### Bundle del frontend"
+            echo ""
+            echo "| Archivo | Tamaño | gzip |"
+            echo "| --- | ---: | ---: |"
+            for f in dist/assets/*; do
+              printf '| `%s` | %s | %s |\n' "$(basename "$f")" "$(du -h "$f" | cut -f1)" "$(gzip -c "$f" | wc -c | numfmt --to=iec)"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  docker:
+    name: Docker · imágenes y compose
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    needs: [backend, frontend]
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Validar docker-compose (local y servidor)
+        run: |
+          cp .env.example .env
+          docker compose config --quiet
+          docker compose -f docker-compose.yml -f docker-compose.hosted.yml config --quiet
+
+      - name: Imagen backend (monolito, servicios y gateway)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infrastructure/docker/node.Dockerfile
+          target: runtime
+          tags: sga-backend:ci
+          push: false
+          cache-from: type=gha,scope=backend
+          cache-to: type=gha,mode=max,scope=backend
+
+      - name: Imagen Stress Lab (k6)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infrastructure/docker/node.Dockerfile
+          target: lab
+          tags: sga-stress-lab:ci
+          push: false
+          cache-from: type=gha,scope=backend
+
+      - name: Imagen frontend (NGINX)
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: infrastructure/docker/frontend.Dockerfile
+          tags: sga-frontend:ci
+          push: false
+          cache-from: type=gha,scope=frontend
+          cache-to: type=gha,mode=max,scope=frontend

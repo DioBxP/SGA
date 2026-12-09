@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { ClipboardList, KeyRound, RefreshCw, Users } from 'lucide-react';
+import { Armchair, CircleCheck, CircleX, ClipboardList, KeyRound, RefreshCw, Users } from 'lucide-react';
 import { api, session } from '@/lib/api';
 import { Alert, Badge, Button, Card, ErrorAlert, Field, PageHeader, Spinner, Stat, Table, inputCls, useLoad } from '@/components/ui';
 import { fmtDateTime, fmtNum, fmtTime, localDay } from '@/lib/utils';
@@ -90,11 +90,11 @@ export function EnrollmentStatusPage() {
       {stats.loading && !summary && <Spinner label="Cargando el estado de la matrícula" />}
       {summary && (
         <div className="space-y-5">
-          <div className="grid gap-3 min-[400px]:grid-cols-2 xl:grid-cols-4">
-            <Stat label="Matrículas confirmadas" value={fmtNum(summary.confirmed)} />
-            <Stat label="Matrículas canceladas" value={fmtNum(summary.cancelled)} />
-            <Stat label="Cupos ocupados" value={fmtNum(summary.seatsTaken)} />
-            <Stat label="Cupos totales" value={fmtNum(summary.seatsTotal)} />
+          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
+            <Stat icon={CircleCheck} label="Matrículas confirmadas" value={fmtNum(summary.confirmed)} />
+            <Stat icon={CircleX} label="Matrículas canceladas" value={fmtNum(summary.cancelled)} />
+            <Stat icon={Users} label="Cupos ocupados" value={fmtNum(summary.seatsTaken)} />
+            <Stat icon={Armchair} label="Cupos totales" value={fmtNum(summary.seatsTotal)} />
           </div>
           <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,1.65fr)_minmax(18rem,1fr)]">
             <Card
