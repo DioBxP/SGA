@@ -68,6 +68,11 @@ jobs:
       - name: Verificar tipos y compilar
         run: npm run build
 
+      - name: Comprobar sesiones y menú lateral en Chrome
+        run: |
+          npm install --no-audit --no-fund --no-save --package-lock=false playwright-core@1.61.1
+          node --test tests/portal-browser.test.mjs
+
       - name: Resumen del bundle
         run: |
           {
