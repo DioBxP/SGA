@@ -54,6 +54,15 @@
     scrollbar-width: thin;
     scrollbar-color: theme('colors.slate.300') transparent;
   }
+  #portal-sidebar {
+    height: 100vh;
+    height: 100dvh;
+  }
+
+  #portal-sidebar nav {
+    scrollbar-gutter: stable;
+  }
+
   #portal-sidebar * {
     scrollbar-color: rgba(255, 255, 255, 0.18) transparent;
   }

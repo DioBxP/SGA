@@ -111,18 +111,18 @@ export default function Layout() {
           id="portal-sidebar"
           onKeyDown={(event) => { if (open && event.key === 'Escape') closeMenu(); }}
           className={cn(
-            'fixed inset-y-0 left-0 z-40 w-[min(18rem,86vw)] shrink-0 text-white lg:sticky lg:top-0 lg:z-20 lg:block lg:h-[100dvh] lg:w-64',
+            'fixed left-0 top-0 z-40 w-[min(18rem,86vw)] shrink-0 self-start overflow-hidden text-white lg:sticky lg:z-20 lg:block lg:w-64',
             open ? 'block' : 'hidden',
           )}
         >
-          <div className="flex h-full min-h-0 flex-col overflow-hidden border-r border-white/10 bg-gradient-to-b from-uleam-900 via-uleam-900 to-uleam-950 shadow-xl lg:shadow-none">
+          <div className="grid h-full grid-rows-[auto_minmax(0,1fr)_auto] overflow-hidden border-r border-white/10 bg-gradient-to-b from-uleam-900 via-uleam-900 to-uleam-950 shadow-xl lg:shadow-none">
             <div className="flex items-center justify-between gap-3 border-b border-white/10 px-5 py-5">
               <PortalBrand />
               <button ref={menuCloseButton} type="button" className="rounded-lg p-2 text-uleam-200 hover:bg-white/10 lg:hidden" aria-label="Cerrar menú" onClick={closeMenu}>
                 <X className="h-5 w-5" aria-hidden="true" />
               </button>
             </div>
-            <nav className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-5" aria-label="Menú principal">
+            <nav className="min-h-0 min-w-0 space-y-4 overflow-x-hidden overflow-y-auto overscroll-contain px-3 py-4" aria-label="Menú principal">
               {sections.map(({ title, items: links, expandable }) => {
                 const menuLinks = links.map((item) => (
                     <NavLink
@@ -131,7 +131,7 @@ export default function Layout() {
                       end={item.to === '/'}
                       onClick={() => { if (open) closeMenu(); }}
                       className={({ isActive }) => cn(
-                        'group relative flex min-h-10 items-center gap-3 rounded-lg px-3 text-sm font-medium transition-colors',
+                        'group relative flex min-h-10 items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium leading-5 transition-colors',
                         'before:absolute before:-left-3 before:top-2 before:bottom-2 before:w-[3px] before:rounded-r-full before:bg-uleam-200 before:opacity-0 before:transition-opacity',
                         isActive
                           ? 'bg-white/[0.12] text-white ring-1 ring-inset ring-white/10 before:opacity-100'
@@ -139,7 +139,7 @@ export default function Layout() {
                       )}
                     >
                       <item.icon className="h-[17px] w-[17px] shrink-0 opacity-80 transition-opacity group-hover:opacity-100 group-aria-[current=page]:opacity-100" aria-hidden="true" />
-                      <span className="flex-1">{item.label}</span>
+                      <span className="min-w-0 flex-1 break-words">{item.label}</span>
                     </NavLink>
                 ));
                 if (expandable) {
@@ -161,18 +161,18 @@ export default function Layout() {
                 );
               })}
             </nav>
-            <div className="shrink-0 border-t border-white/10 p-4">
+            <footer className="min-w-0 border-t border-white/10 bg-uleam-950 p-4">
               <div className="flex items-center gap-3">
                 <div className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-uleam-400 to-uleam-600 text-xs font-semibold text-white ring-2 ring-white/10" aria-hidden="true">{initials}</div>
                 <div className="min-w-0">
-                  <span className="block truncate text-sm font-semibold">{user.fullName}</span>
-                  <span className="block truncate text-xs text-uleam-200">{role}</span>
+                  <span className="block truncate text-sm font-semibold leading-5" title={user.fullName}>{user.fullName}</span>
+                  <span className="block truncate text-xs leading-5 text-uleam-200">{role}</span>
                 </div>
               </div>
-              <button type="button" onClick={logout} className="mt-3 flex w-full items-center gap-2 rounded-lg py-2 pl-2 text-sm font-medium text-slate-300 hover:bg-white/10 hover:text-white">
+              <button type="button" onClick={logout} className="mt-2 flex min-h-10 w-full items-center gap-2 rounded-lg px-2 py-2 text-left text-sm font-medium leading-5 text-slate-300 hover:bg-white/10 hover:text-white">
                 <LogOut className="h-4 w-4 shrink-0" aria-hidden="true" /> Cerrar sesión
               </button>
-            </div>
+            </footer>
           </div>
         </aside>
         <div className="min-w-0 flex-1">
