@@ -15,7 +15,17 @@ export function ArchitecturePage() {
   const health = useLoad(() => api.get('/admin/health'));
   const refresh = useCallback(() => { void routes.reload(); void health.reload(); }, [routes.reload, health.reload]);
   usePoll(refresh, 4000);
-  const hs = new Map<string, any>((health.data?.services ?? []).map((s: any) => [s.domain, s]));
+  const header = <PageHeader title="Arquitectura en vivo" subtitle="Cada solicitud entra por NGINX y el API Gateway decide, por dominio, si la atiende el monolito o el servicio nuevo. Se actualiza cada 4 segundos." />;
+  if (!routes.data || !health.data) {
+    return (
+      <>
+        {header}
+        <ErrorAlert error={routes.error || health.error} />
+        {(routes.loading || health.loading) && <Spinner label="Consultando el estado de la infraestructura" />}
+      </>
+    );
+  }
+  const hs = new Map<string, any>((health.data.services ?? []).map((s: any) => [s.domain, s]));
   const items = routes.data?.items ?? [];
   const legacyDomains = items.filter((r: any) => r.target === 'legacy');
   const status = (d: string) => {
@@ -26,7 +36,7 @@ export function ArchitecturePage() {
   const legacyUp = health.data?.legacy?.status === 'UP';
   return (
     <>
-      <PageHeader title="Arquitectura en vivo" subtitle="Cada solicitud entra por NGINX y el API Gateway decide, por dominio, si la atiende el monolito o el servicio nuevo. Se actualiza cada 4 segundos." />
+      {header}
       <ErrorAlert error={routes.error || health.error} />
       <div className="mb-6 grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
         <Stat icon={GitBranch} label="Dominios migrados" value={`${items.filter((r: any) => r.target === 'new').length} / ${items.length}`} />

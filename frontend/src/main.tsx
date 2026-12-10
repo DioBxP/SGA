@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import '@fontsource-variable/inter';
 import './index.css';
-import { session } from '@/lib/api';
+import { session, type SessionUser } from '@/lib/api';
 import { hosted } from '@/lib/deployment';
 import Layout from '@/components/Layout';
 import Login from '@/pages/Login';
@@ -14,11 +14,10 @@ import { ArchitecturePage, MigrationPage, StressLabPage, MonitoringPage, FaultsP
 import { GuidedMigrationPage, EnrollmentLabPage, LabResultsPage } from '@/pages/GuidedInfrastructure';
 
 function Protected() {
-  return session.token ? <Layout /> : <Navigate to="/login" replace />;
+  return session.token && session.user ? <Layout /> : <Navigate to="/login" replace />;
 }
 
-function RoleRoutes() {
-  const role = session.user?.role;
+function pagesFor(role: SessionUser['role'] | undefined) {
   if (role === 'student') {
     return (
       <>
@@ -54,6 +53,7 @@ function RoleRoutes() {
       </>
     );
   }
+  if (role !== 'infra_admin') return null;
   return (
     <>
       <Route index element={hosted ? <ArchitecturePage /> : <GuidedMigrationPage />} />
@@ -75,14 +75,24 @@ function RoleRoutes() {
   );
 }
 
+function RoleRoutes() {
+  const pages = pagesFor(session.user?.role);
+  if (!pages) return <Navigate to="/login" replace />;
+  return (
+    <Routes>
+      {pages}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
+  );
+}
+
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
       <Routes>
         <Route path="/login" element={<Login />} />
         <Route path="/" element={<Protected />}>
-          {RoleRoutes()}
-          <Route path="*" element={<Navigate to="/" replace />} />
+          <Route path="*" element={<RoleRoutes />} />
         </Route>
       </Routes>
     </BrowserRouter>
