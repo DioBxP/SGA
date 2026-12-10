@@ -1,6 +1,6 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import '@fontsource-variable/inter';
 import './index.css';
 import { session, type SessionUser } from '@/lib/api';
@@ -12,10 +12,6 @@ import { TeacherPage, EnrollmentStatusPage, StudentsAdminPage, SectionsAdminPage
 import AccountsPage from '@/pages/Accounts';
 import { ArchitecturePage, MigrationPage, StressLabPage, MonitoringPage, FaultsPage, EventsPage, SecurityPage } from '@/pages/Infra';
 import { GuidedMigrationPage, EnrollmentLabPage, LabResultsPage } from '@/pages/GuidedInfrastructure';
-
-function Protected() {
-  return session.token && session.user ? <Layout /> : <Navigate to="/login" replace />;
-}
 
 function pagesFor(role: SessionUser['role'] | undefined) {
   if (role === 'student') {
@@ -75,13 +71,21 @@ function pagesFor(role: SessionUser['role'] | undefined) {
   );
 }
 
-function RoleRoutes() {
-  const pages = pagesFor(session.user?.role);
-  if (!pages) return <Navigate to="/login" replace />;
+function PortalRoutes() {
+  const location = useLocation();
+  const authenticatedPages = session.token ? pagesFor(session.user?.role) : null;
+
   return (
-    <Routes>
-      {pages}
-      <Route path="*" element={<Navigate to="/" replace />} />
+    <Routes location={location}>
+      <Route path="/login" element={<Login />} />
+      {authenticatedPages ? (
+        <Route path="/" element={<Layout />}>
+          {authenticatedPages}
+          <Route path="*" element={<Navigate to="/" replace />} />
+        </Route>
+      ) : (
+        <Route path="*" element={<Navigate to="/login" replace />} />
+      )}
     </Routes>
   );
 }
@@ -89,12 +93,7 @@ function RoleRoutes() {
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <BrowserRouter>
-      <Routes>
-        <Route path="/login" element={<Login />} />
-        <Route path="/" element={<Protected />}>
-          <Route path="*" element={<RoleRoutes />} />
-        </Route>
-      </Routes>
+      <PortalRoutes />
     </BrowserRouter>
   </StrictMode>,
 );

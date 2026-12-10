@@ -56,9 +56,13 @@ test('La sesión abre los datos de cada rol y el menú se desplaza sin cruzar la
   const page = await browser.newPage({ viewport: { width: 1240, height: 440 } });
   page.setDefaultTimeout(7000);
   const unexpected = [];
+  const requested = [];
+  const pageErrors = [];
+  page.on('pageerror', (error) => pageErrors.push(error.message));
   await page.route('**/api/**', async (route) => {
     const request = route.request();
     const url = new URL(request.url());
+    requested.push(request.method() + ' ' + url.pathname);
     if (url.pathname === '/api/auth/login') {
       const user = users[request.postDataJSON()?.username];
       return route.fulfill({ status: user ? 200 : 401, json: user ? { token: 'sesion-de-prueba', user } : { error: 'USUARIO_DESCONOCIDO' } });
@@ -73,24 +77,33 @@ test('La sesión abre los datos de cada rol y el menú se desplaza sin cruzar la
   await page.goto('http://127.0.0.1:' + address.port + '/login');
   for (const scenario of cases) {
     await t.test(scenario.role, async () => {
-      await page.getByLabel('Usuario', { exact: true }).fill(scenario.role);
-      await page.getByLabel('Contraseña', { exact: true }).fill('clave-de-prueba');
-      await page.getByRole('button', { name: 'Entrar al portal' }).click();
-      await page.getByRole('heading', { name: scenario.heading, exact: true }).waitFor();
-      await page.getByText(scenario.data, { exact: scenario.role !== 'student' }).waitFor();
-      if (scenario.role === 'student') {
-        await page.locator('#portal-sidebar').getByText('Mi cuenta', { exact: true }).click();
-        await page.locator('#portal-sidebar').getByRole('link', { name: 'Notificaciones' }).click();
-        await page.getByRole('heading', { name: 'Notificaciones', exact: true }).waitFor();
-        await assertSidebarFits(page);
-        await page.setViewportSize({ width: 390, height: 520 });
-        await page.getByRole('button', { name: 'Abrir menú' }).click();
-        await assertSidebarFits(page);
-        await page.locator('#portal-sidebar').getByRole('button', { name: 'Cerrar menú' }).click();
-        await page.setViewportSize({ width: 1240, height: 440 });
+      requested.length = 0;
+      pageErrors.length = 0;
+      try {
+        await page.getByLabel('Usuario', { exact: true }).fill(scenario.role);
+        await page.getByLabel('Contraseña', { exact: true }).fill('clave-de-prueba');
+        await page.getByRole('button', { name: 'Entrar al portal' }).click();
+        await page.getByRole('heading', { name: scenario.heading, exact: true }).waitFor();
+        await page.getByText(scenario.data, { exact: scenario.role !== 'student' }).waitFor();
+        if (scenario.role === 'student') {
+          await page.locator('#portal-sidebar').getByText('Mi cuenta', { exact: true }).click();
+          await page.locator('#portal-sidebar').getByRole('link', { name: 'Notificaciones' }).click();
+          await page.getByRole('heading', { name: 'Notificaciones', exact: true }).waitFor();
+          await assertSidebarFits(page);
+          await page.setViewportSize({ width: 390, height: 520 });
+          await page.getByRole('button', { name: 'Abrir menú' }).click();
+          await assertSidebarFits(page);
+          await page.locator('#portal-sidebar').getByRole('button', { name: 'Cerrar menú' }).click();
+          await page.setViewportSize({ width: 1240, height: 440 });
+        }
+        await page.locator('#portal-sidebar').getByRole('button', { name: 'Cerrar sesión' }).click();
+        await page.getByRole('heading', { name: 'Iniciar sesión', exact: true }).waitFor();
+      } catch (error) {
+        const context = await page.locator('body').innerText({ timeout: 1000 }).catch(() => '');
+        console.error(JSON.stringify({ role: scenario.role, url: page.url(), requested, pageErrors, visibleText: context.slice(0, 900) }));
+        await page.goto('http://127.0.0.1:' + address.port + '/login');
+        throw error;
       }
-      await page.locator('#portal-sidebar').getByRole('button', { name: 'Cerrar sesión' }).click();
-      await page.getByRole('heading', { name: 'Iniciar sesión', exact: true }).waitFor();
     });
   }
   assert.deepEqual(unexpected, [], 'Los roles usan sus propias rutas de datos');
