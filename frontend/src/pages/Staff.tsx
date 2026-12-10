@@ -41,22 +41,25 @@ export function TeacherPage() {
         <Card title="Registro de notas" subtitle="Los estudiantes aparecen cuando su matrícula se confirma.">
           {msg?.ok && <div className="mb-3"><Alert tone="success">Calificación guardada.</Alert></div>}
           {msg && !msg.ok && <div className="mb-3"><ErrorAlert error={msg.error} /></div>}
-          <Table head={['Estudiante', 'Parcial 1', 'Parcial 2', 'Final', 'Promedio', 'Estado', '']} empty={!grades.data?.items?.length}>
-            {grades.data?.items?.map((g: any) => (
-              <tr key={g.id}>
-                <td className="px-3 py-2 font-mono text-xs">#{g.studentId}</td>
-                {(['partial1', 'partial2', 'finalExam'] as const).map((k) => (
-                  <td key={k} className="px-3 py-2">
-                    <input className={`${inputCls} w-20`} type="number" min={0} max={10} step={0.01} defaultValue={g[k] ?? ''}
-                      onChange={(e) => setEdit({ ...edit, [g.id]: { ...(edit[g.id] ?? {}), [k]: e.target.value } })} />
-                  </td>
-                ))}
+          <ErrorAlert error={grades.error} />
+          {grades.loading ? <Spinner label="Cargando calificaciones" /> : !grades.error && (
+            <Table head={['Estudiante', 'Parcial 1', 'Parcial 2', 'Final', 'Promedio', 'Estado', '']} empty={!grades.data?.items?.length}>
+              {grades.data?.items?.map((g: any) => (
+                <tr key={g.id}>
+                  <td className="px-3 py-2 font-mono text-xs">#{g.studentId}</td>
+                  {(['partial1', 'partial2', 'finalExam'] as const).map((k) => (
+                    <td key={k} className="px-3 py-2">
+                      <input className={`${inputCls} w-20`} type="number" min={0} max={10} step={0.01} defaultValue={g[k] ?? ''}
+                        onChange={(e) => setEdit({ ...edit, [g.id]: { ...(edit[g.id] ?? {}), [k]: e.target.value } })} />
+                    </td>
+                  ))}
                 <td className="px-3 py-2 tabular-nums">{fmtNum(g.average, 2)}</td>
                 <td className="px-3 py-2"><Badge tone={g.status === 'APROBADO' ? 'green' : g.status === 'REPROBADO' ? 'red' : 'blue'}>{g.status}</Badge></td>
                 <td className="px-3 py-2"><Button variant="secondary" onClick={() => save(g)}>Guardar</Button></td>
               </tr>
             ))}
-          </Table>
+            </Table>
+          )}
         </Card>
       )}
     </>
@@ -127,17 +130,20 @@ export function StudentsAdminPage() {
       <PageHeader title="Estudiantes" subtitle={`${fmtNum(list.data?.total)} registros`} />
       <Card>
         <input className={`${inputCls} mb-4 max-w-sm`} placeholder="Buscar por código o nombre" value={q} onChange={(e) => { setQ(e.target.value); setPage(1); }} />
-        <Table head={['Código', 'Nombre', 'Carrera', 'Semestre', 'Estado']}>
-          {list.data?.items?.map((s: any) => (
-            <tr key={s.id}>
-              <td className="px-3 py-2 font-mono text-xs">{s.code}</td>
-              <td className="px-3 py-2">{s.firstName} {s.lastName}</td>
-              <td className="px-3 py-2">{s.careerId}</td>
-              <td className="px-3 py-2">{s.semester}</td>
-              <td className="px-3 py-2"><Badge tone={s.status === 'ACTIVO' ? 'green' : 'slate'}>{s.status}</Badge></td>
-            </tr>
-          ))}
-        </Table>
+        <ErrorAlert error={list.error} />
+        {list.loading ? <Spinner label="Cargando estudiantes" /> : !list.error && (
+          <Table head={['Código', 'Nombre', 'Carrera', 'Semestre', 'Estado']} empty={!list.data?.items?.length}>
+            {list.data?.items?.map((s: any) => (
+              <tr key={s.id}>
+                <td className="px-3 py-2 font-mono text-xs">{s.code}</td>
+                <td className="px-3 py-2">{s.firstName} {s.lastName}</td>
+                <td className="px-3 py-2">{s.careerId}</td>
+                <td className="px-3 py-2">{s.semester}</td>
+                <td className="px-3 py-2"><Badge tone={s.status === 'ACTIVO' ? 'green' : 'slate'}>{s.status}</Badge></td>
+              </tr>
+            ))}
+          </Table>
+        )}
         <div className="mt-4 flex gap-2">
           <Button variant="secondary" disabled={page <= 1} onClick={() => setPage(page - 1)}>Anterior</Button>
           <Button variant="secondary" disabled={(list.data?.items?.length ?? 0) < 20} onClick={() => setPage(page + 1)}>Siguiente</Button>
@@ -148,7 +154,9 @@ export function StudentsAdminPage() {
 }
 
 export function SectionsAdminPage() {
-  const sections = useLoad(() => api.get('/academic/sections?period=2027-1'));
+  const enrollment = useLoad(() => api.get<{ period: string }>('/enrollment/stats'));
+  const period = enrollment.data?.period;
+  const sections = useLoad(() => period ? api.get('/academic/sections?period=' + encodeURIComponent(period)) : Promise.resolve(null), [period]);
   const [cap, setCap] = useState<Record<number, string>>({});
   const [msg, setMsg] = useState<any>(null);
   const save = async (id: number) => {
@@ -162,12 +170,13 @@ export function SectionsAdminPage() {
   };
   return (
     <>
-      <PageHeader title="Paralelos y cupos" subtitle="El servicio nuevo no permite bajar el cupo por debajo de los ya matriculados; el monolito sí lo permitía." />
+      <PageHeader title="Paralelos y cupos" subtitle={period ? "Período académico " + period : "Consulta los paralelos y los cupos del período."} />
       {msg?.ok && <Alert tone="success">Cupo actualizado (paralelo {msg.id}).</Alert>}
       {msg && !msg.ok && <ErrorAlert error={msg.error} />}
       <Card className="mt-4">
-        {sections.loading ? <Spinner /> : (
-          <Table head={['Asignatura', 'Paralelo', 'Docente', 'Horario', 'Cupo', '']}>
+        <ErrorAlert error={enrollment.error || sections.error} />
+        {enrollment.loading || sections.loading ? <Spinner label="Cargando paralelos" /> : !(enrollment.error || sections.error) && (
+          <Table head={['Asignatura', 'Paralelo', 'Docente', 'Horario', 'Cupo', '']} empty={!sections.data?.items?.length}>
             {sections.data?.items?.slice(0, 120).map((s: any) => (
               <tr key={s.id}>
                 <td className="px-3 py-2">{s.subjectName}</td>
@@ -245,23 +254,23 @@ export function ScholarshipReviewPage() {
           {['ENVIADA', 'EN_REVISION', 'PENDIENTE_VERIFICACION', 'APROBADA', 'RECHAZADA'].map((s) => <option key={s}>{s}</option>)}
         </select>
         <Table head={['#', 'Estudiante', 'Beca', 'Promedio', 'Estado', '']}>
-          {list.data?.items?.map((a: any) => (
-            <tr key={a.id}>
-              <td className="px-3 py-2">{a.id}</td>
-              <td className="px-3 py-2">#{a.studentId}</td>
-              <td className="px-3 py-2">{a.typeName}</td>
-              <td className="px-3 py-2">{fmtNum(a.averageSnapshot, 2)}</td>
-              <td className="px-3 py-2"><Badge tone={a.status === 'APROBADA' ? 'green' : a.status === 'RECHAZADA' ? 'red' : 'amber'}>{a.status}</Badge></td>
-              <td className="px-3 py-2 text-right">
-                {!['APROBADA', 'RECHAZADA'].includes(a.status) && (
-                  <span className="inline-flex gap-1">
-                    <Button variant="success" onClick={() => decide(a.id, 'APROBADA')}>Aprobar</Button>
-                    <Button variant="secondary" onClick={() => decide(a.id, 'RECHAZADA')}>Rechazar</Button>
-                  </span>
-                )}
-              </td>
-            </tr>
-          ))}
+            {list.data?.items?.map((a: any) => (
+              <tr key={a.id}>
+                <td className="px-3 py-2">{a.id}</td>
+                <td className="px-3 py-2">#{a.studentId}</td>
+                <td className="px-3 py-2">{a.typeName}</td>
+                <td className="px-3 py-2">{fmtNum(a.averageSnapshot, 2)}</td>
+                <td className="px-3 py-2"><Badge tone={a.status === 'APROBADA' ? 'green' : a.status === 'RECHAZADA' ? 'red' : 'amber'}>{a.status}</Badge></td>
+                <td className="px-3 py-2 text-right">
+                  {!['APROBADA', 'RECHAZADA'].includes(a.status) && (
+                    <span className="inline-flex gap-1">
+                      <Button variant="success" onClick={() => decide(a.id, 'APROBADA')}>Aprobar</Button>
+                      <Button variant="secondary" onClick={() => decide(a.id, 'RECHAZADA')}>Rechazar</Button>
+                    </span>
+                  )}
+                </td>
+              </tr>
+            ))}
         </Table>
       </Card>
     </>
@@ -284,8 +293,10 @@ export function WelfareAgendaPage() {
     <>
       <PageHeader title="Agenda de Bienestar" subtitle="Las notas clínicas solo son visibles para el personal de Bienestar (acceso restringido por rol)." />
       <div className="grid gap-6 lg:grid-cols-5">
-        <Card className="lg:col-span-3" title="Citas del día" actions={<input type="date" className={inputCls} value={day} onChange={(e) => setDay(e.target.value)} />}>
-          <Table head={['Hora', 'Profesional', 'Estudiante', 'Tipo', 'Estado']} empty={!list.data?.items?.length}>
+        <Card className="lg:col-span-3" title="Citas del día" actions={<input type="date" aria-label="Fecha de las citas" className={inputCls} value={day} onChange={(e) => { setSel(null); setDay(e.target.value); }} />}>
+          <ErrorAlert error={list.error} />
+          {list.loading ? <Spinner label="Cargando citas" /> : !list.error && (
+            <Table head={['Hora', 'Profesional', 'Estudiante', 'Tipo', 'Estado']} empty={!list.data?.items?.length}>
             {list.data?.items?.map((a: any) => (
               <tr key={a.id} className={sel?.id === a.id ? 'bg-uleam-50' : 'cursor-pointer hover:bg-slate-50'} onClick={() => setSel(a)}>
                 <td className="px-3 py-2">{fmtTime(a.startsAt)}</td>
@@ -295,11 +306,13 @@ export function WelfareAgendaPage() {
                 <td className="px-3 py-2"><Badge tone={a.status === 'AGENDADA' ? 'blue' : a.status === 'ATENDIDA' ? 'green' : 'slate'}>{a.status}</Badge></td>
               </tr>
             ))}
-          </Table>
+            </Table>
+          )}
         </Card>
         <Card className="lg:col-span-2" title={sel ? `Historial · cita #${sel.id}` : 'Seleccione una cita'}>
           {sel && (
             <>
+              <ErrorAlert error={notes.error} />
               <ul className="mb-4 space-y-2">
                 {notes.data?.items?.map((n: any) => <li key={n.id} className="rounded-lg bg-slate-50 p-3 text-sm">{n.note}<div className="text-xs text-slate-400">{fmtDateTime(n.createdAt)}</div></li>)}
               </ul>
