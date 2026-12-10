@@ -85,31 +85,8 @@ export function StudentDashboard() {
         </div>
       </section>
       <StudentLoadError error={student.error || summary.error} retry={() => void Promise.all([student.reload(), summary.reload()])} />
-      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-        <Stat icon={TrendingUp} label="Promedio general" value={formatDecimal(summary.data?.average)} hint="Asignaturas con nota final" />
-        <Stat icon={Award} label="Asignaturas aprobadas" value={summary.data?.passedSubjectIds?.length ?? '—'} />
-        <Stat icon={BookOpenCheck} label="Matrículas confirmadas" value={confirmed?.length ?? '—'} hint="Período actual" />
-        <Stat icon={Bell} label="Avisos sin leer" value={unread ?? '—'} />
-      </div>
-      <section aria-labelledby="student-services">
-        <h2 id="student-services" className="mb-3 text-lg font-bold text-uleam-900">Accesos rápidos</h2>
-        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-          {STUDENT_LINKS.map(({ to, label, description, icon }) => (
-            <li key={to}>
-              <Link to={to} className="group flex h-full items-center gap-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-card transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-uleam-200 hover:shadow-card-hover">
-                <StudentIcon icon={icon} />
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-semibold text-slate-900">{label}</span>
-                  <span className="mt-0.5 block text-xs leading-5 text-slate-600">{description}</span>
-                </span>
-                <ArrowRight className="h-4 w-4 shrink-0 text-uleam-700 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
-              </Link>
-            </li>
-          ))}
-        </ul>
-      </section>
       <div className="grid items-start gap-5 lg:grid-cols-2">
-        <Card title="Mis clases del período" actions={<StudentLink to="/matricula">Ver matrícula</StudentLink>}>
+        <Card title="Mis clases del período" actions={<>{confirmed && <Badge tone="blue">{confirmed.length} confirmadas</Badge>}<StudentLink to="/matricula">Ver matrícula</StudentLink></>}>
           <StudentLoadError error={enrollment.error} retry={() => void enrollment.reload()} />
           {enrollment.loading && !enrollment.data ? <Spinner label="Cargando matrículas" /> : confirmed?.length ? (
             <ul className="divide-y divide-slate-100">
@@ -127,7 +104,7 @@ export function StudentDashboard() {
             <StudentEmpty icon={ClipboardList} title="Sin matrículas confirmadas" description="Consulta la oferta para ver las asignaturas y los cupos de tu período." />
           )}
         </Card>
-        <Card title="Últimos avisos" actions={<StudentLink to="/notificaciones">Ver avisos</StudentLink>}>
+        <Card title="Últimos avisos" actions={<>{unread != null && <Badge tone={unread ? "blue" : "slate"}>{unread} sin leer</Badge>}<StudentLink to="/notificaciones">Ver avisos</StudentLink></>}>
           <StudentLoadError error={notes.error} retry={() => void notes.reload()} />
           {notes.loading && !notes.data ? <Spinner label="Cargando avisos" /> : recent.length ? (
             <ul className="divide-y divide-slate-100">
@@ -138,6 +115,27 @@ export function StudentDashboard() {
           )}
         </Card>
       </div>
+      <section aria-label="Resumen de calificaciones" className="grid gap-3 sm:grid-cols-2">
+        <Stat icon={TrendingUp} label="Promedio general" value={formatDecimal(summary.data?.average)} hint="Asignaturas con nota final" />
+        <Stat icon={Award} label="Asignaturas aprobadas" value={summary.data?.passedSubjectIds?.length ?? '—'} />
+      </section>
+      <section aria-labelledby="student-services">
+        <h2 id="student-services" className="mb-3 text-lg font-bold text-uleam-900">Trámites y consultas</h2>
+        <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          {STUDENT_LINKS.map(({ to, label, description, icon }) => (
+            <li key={to}>
+              <Link to={to} className="group flex h-full items-center gap-3 rounded-xl border border-slate-200/90 bg-white p-3 shadow-card transition-[border-color,box-shadow,transform] duration-200 hover:-translate-y-0.5 hover:border-uleam-200 hover:shadow-card-hover">
+                <StudentIcon icon={icon} />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-sm font-semibold text-slate-900">{label}</span>
+                  <span className="mt-0.5 block text-xs leading-5 text-slate-600">{description}</span>
+                </span>
+                <ArrowRight className="h-4 w-4 shrink-0 text-uleam-700 transition-transform group-hover:translate-x-0.5" aria-hidden="true" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </section>
     </div>
   );
 }

@@ -1,7 +1,8 @@
-import { useCallback, useMemo, useState } from 'react';
-import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis, BarChart, Bar } from 'recharts';
+import { useCallback, useState } from 'react';
+import { CartesianGrid, Legend, Line, LineChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from 'recharts';
 import { Download, Play, Square, RotateCcw, ShieldCheck, ArrowRightLeft, GitBranch, Server, Database, Layers, Users, Send, Timer, AlertOctagon, Gauge, Cable } from 'lucide-react';
 import { api } from '@/lib/api';
+import { downloadLabResult } from '@/lib/lab-results';
 import { Alert, Badge, Button, Card, ErrorAlert, Field, PageHeader, Spinner, Stat, Table, inputCls, useLoad, usePoll } from '@/components/ui';
 import { DOMAIN_LABEL, fmtDateTime, fmtNum, cn } from '@/lib/utils';
 
@@ -254,7 +255,7 @@ export function StressLabPage() {
         </div>
       </div>
       <Card title="Historial de pruebas" className="mt-6">
-        <Table head={['Inicio', 'Escenario', 'Arquitectura', 'VUs', 'Motor', 'Estado', 'Sol/s', 'p95 ms', 'Errores técn.', '']} empty={!history.data?.items?.length}>
+        <Table head={['Inicio', 'Escenario', 'Arquitectura', 'VUs', 'Motor', 'Estado', 'Sol/s', 'p95 del cliente (ms)', 'Errores técn.', '']} empty={!history.data?.items?.length}>
           {history.data?.items?.map((r: any) => (
             <tr key={r.id}>
               <td className="px-3 py-2 text-xs">{fmtDateTime(r.startedAt)}</td>
@@ -283,7 +284,7 @@ function LivePanel({ live }: { live: any }) {
       <div className="mb-4 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat icon={Users} label="VUs activos" value={live.vus} />
         <Stat icon={Send} label="Solicitudes" value={fmtNum(p?.requests)} />
-        <Stat icon={Timer} label="p95 (ms)" value={fmtNum(p?.latencyMs?.p95)} />
+        <Stat icon={Timer} label="p95 del cliente (ms)" value={fmtNum(p?.latencyMs?.p95)} />
         <Stat icon={AlertOctagon} label="Errores técnicos" value={fmtNum(p?.outcomes?.technical)} tone={p?.outcomes?.technical ? 'bad' : 'good'} />
       </div>
       <SeriesChart points={live.points} />
@@ -345,18 +346,20 @@ function SeriesChart({ points }: { points: any[] }) {
 }
 
 function RunDetail({ run, onClose }: { run: any; onClose: () => void }) {
+  const [exportError, setExportError] = useState<unknown>(null);
   const s = run.summary ?? {};
   const v = run.verification ?? {};
   return (
     <Card title={`Resultado · ${run.scenario} · ${run.params?.vus} VUs · ${run.architecture}`} subtitle={`${fmtDateTime(run.startedAt)} → ${fmtDateTime(run.finishedAt)} · ${run.status}`}
       actions={<>
-        <a className="inline-flex items-center gap-1 text-sm text-uleam-700" href={`/api/lab/tests/${run.id}/export?format=csv`} onClick={(e) => { e.preventDefault(); void download(run.id, 'csv'); }}><Download className="h-4 w-4" />CSV</a>
-        <a className="inline-flex items-center gap-1 text-sm text-uleam-700" href="#" onClick={(e) => { e.preventDefault(); void download(run.id, 'json'); }}><Download className="h-4 w-4" />JSON</a>
+        <a className="inline-flex items-center gap-1 text-sm text-uleam-700" href={`/api/lab/tests/${run.id}/export?format=csv`} onClick={(e) => { e.preventDefault(); void downloadLabResult(run.id, 'csv').catch(setExportError); }}><Download className="h-4 w-4" />CSV</a>
+        <a className="inline-flex items-center gap-1 text-sm text-uleam-700" href="#" onClick={(e) => { e.preventDefault(); void downloadLabResult(run.id, 'json').catch(setExportError); }}><Download className="h-4 w-4" />JSON</a>
         <Button variant="ghost" onClick={onClose}>Cerrar</Button></>}>
       {run.error && <Alert tone="error">{run.error}</Alert>}
+      <ErrorAlert error={exportError} />
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
         <Stat label="Solicitudes" value={fmtNum(s.requests)} hint={`${fmtNum(s.rps, 1)} por segundo`} />
-        <Stat label="p50 / p95 / p99 (ms)" value={`${fmtNum(s.latencyMs?.p50)} / ${fmtNum(s.latencyMs?.p95)} / ${fmtNum(s.latencyMs?.p99)}`} hint={`promedio ${fmtNum(s.latencyMs?.avg)} · máx ${fmtNum(s.latencyMs?.max)}`} />
+        <Stat label="Latencia del cliente (ms)" value={`${fmtNum(s.latencyMs?.p50)} / ${fmtNum(s.latencyMs?.p95)} / ${fmtNum(s.latencyMs?.p99)}`} hint={`p50 / p95 / p99 · promedio ${fmtNum(s.latencyMs?.avg)} · máx ${fmtNum(s.latencyMs?.max)}`} />
         <Stat label="Éxitos" value={fmtNum(s.outcomes?.ok)} tone="good" hint={`repeticiones idempotentes ${s.outcomes?.replay ?? 0}`} />
         <Stat label="Rechazos de negocio" value={fmtNum(s.outcomes?.business)} hint="sin cupo, ya matriculado, requisitos" />
         <Stat label="Rate limit (429)" value={fmtNum(s.outcomes?.rateLimited)} />
@@ -367,112 +370,6 @@ function RunDetail({ run, onClose }: { run: any; onClose: () => void }) {
       {s.byCode && Object.keys(s.byCode).length > 0 && <p className="mt-3 text-xs text-slate-600">Códigos: {Object.entries(s.byCode).map(([k, n]) => `${k} ${n}`).join(' · ')}</p>}
       {run.timeseries?.length > 0 && <div className="mt-4"><SeriesChart points={run.timeseries} /></div>}
     </Card>
-  );
-}
-
-async function download(id: string, format: 'csv' | 'json') {
-  const res = await fetch(`/api/lab/tests/${id}/export?format=${format}`, { headers: { authorization: `Bearer ${sessionStorage.getItem('sga.token')}` } });
-  const blob = await res.blob();
-  const a = document.createElement('a');
-  a.href = URL.createObjectURL(blob);
-  a.download = `sga-prueba-${id.slice(0, 8)}.${format}`;
-  a.click();
-}
-
-// ------------------------------------------------------------------------------------- Comparación
-export function ComparisonPage() {
-  const history = useLoad(() => api.get('/lab/tests'));
-  const status = useLoad(() => api.get('/lab/compare/status'));
-  usePoll(useCallback(() => { void status.reload(); void history.reload(); }, [status.reload, history.reload]), 5000);
-  const [form, setForm] = useState({ loads: '500,1000', durationS: 60, archs: { monolith: true, current: false, microservices: true } as Record<string, boolean> });
-  const [err, setErr] = useState<unknown>(null);
-  const start = async () => {
-    setErr(null);
-    try {
-      await api.post('/lab/compare', {
-        loads: form.loads.split(',').map((x) => Number(x.trim())).filter(Boolean), durationS: form.durationS,
-        architectures: Object.entries(form.archs).filter(([, v]) => v).map(([k]) => k), operation: 'enrollment',
-      });
-      await status.reload();
-    } catch (e) {
-      setErr(e);
-    }
-  };
-  // Agrupa las últimas corridas completadas por (VUs, arquitectura)
-  const rows = useMemo(() => {
-    const m = new Map<string, any>();
-    for (const r of history.data?.items ?? []) {
-      if (r.status !== 'COMPLETADA' || !r.summary || r.params?.operation !== 'enrollment') continue;
-      const k = `${r.params.vus}|${r.architecture}`;
-      if (!m.has(k)) m.set(k, r);
-    }
-    return [...m.values()].sort((a, b) => a.params.vus - b.params.vus || a.architecture.localeCompare(b.architecture));
-  }, [history.data]);
-  const chart = rows.map((r) => ({ name: `${r.params.vus} · ${r.architecture === 'monolith' ? 'monolito' : r.architecture === 'microservices' ? 'microserv.' : 'híbrida'}`, p95: r.summary.latencyMs?.p95, rps: r.summary.rps, tecnicos: r.summary.outcomes?.technical }));
-  return (
-    <>
-      <PageHeader title="Comparación de arquitecturas" subtitle="Misma operación, mismos datos replicados y mismo hardware; corridas una tras otra con reinicio de matrículas. No se presupone que los microservicios sean más rápidos: se mide." />
-      <ErrorAlert error={err} />
-      <div className="grid gap-6 lg:grid-cols-3">
-        <Card title="Ejecutar comparación">
-          <div className="space-y-3">
-            <Field label="Cargas (VUs, separadas por coma)"><input className={inputCls} value={form.loads} onChange={(e) => setForm({ ...form, loads: e.target.value })} /></Field>
-            <Field label="Duración sostenida por corrida (s)"><input className={inputCls} type="number" value={form.durationS} onChange={(e) => setForm({ ...form, durationS: Number(e.target.value) })} /></Field>
-            <div className="space-y-1 text-sm">
-              {[['monolith', 'Monolito'], ['current', 'Híbrida (rutas actuales)'], ['microservices', 'Microservicios']].map(([k, l]) => (
-                <label key={k} className="flex items-center gap-2"><input type="checkbox" checked={form.archs[k]} onChange={(e) => setForm({ ...form, archs: { ...form.archs, [k]: e.target.checked } })} /> {l}</label>
-              ))}
-            </div>
-            <Button onClick={start} disabled={status.data?.status === 'EJECUTANDO'}><Play className="h-4 w-4" />Comparar</Button>
-            {status.data?.steps && (
-              <ul className="space-y-1 text-xs">
-                {status.data.steps.map((s: any, i: number) => <li key={i}>{s.vus} VUs · {s.architecture}: <Badge tone={s.status === 'COMPLETADA' ? 'green' : s.status === 'FALLIDA' ? 'red' : 'amber'}>{s.status}</Badge></li>)}
-              </ul>
-            )}
-          </div>
-        </Card>
-        <Card title="Latencia p95 (ms) y solicitudes por segundo" className="lg:col-span-2">
-          <div className="h-72">
-            <ResponsiveContainer>
-              <BarChart data={chart}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#e2e8f0" />
-                <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                <YAxis yAxisId="l" tick={{ fontSize: 11 }} />
-                <YAxis yAxisId="r" orientation="right" tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Legend />
-                <Bar yAxisId="l" dataKey="p95" name="p95 ms" fill="#f59e0b" />
-                <Bar yAxisId="r" dataKey="rps" name="sol/s" fill="#174d8c" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </Card>
-      </div>
-      <Card title="Resultados medidos (última corrida de cada combinación)" className="mt-6">
-        <Table head={['VUs', 'Arquitectura', 'Sol/s', 'p50', 'p95', 'p99', 'Éxitos', 'Negocio', 'Técnicos', 'Sobrecupos', 'Duplicados']} empty={!rows.length}>
-          {rows.map((r) => {
-            // Se lee el lado donde ocurrieron las matrículas (en la híbrida, Matrículas puede seguir en el monolito)
-            const v = r.verification ?? {};
-            const side = (v.legacy?.confirmed ?? 0) >= (v.nuevo?.confirmed ?? 0) ? v.legacy : v.nuevo;
-            return (
-              <tr key={r.id}>
-                <td className="px-3 py-2">{r.params.vus}</td>
-                <td className="px-3 py-2">{ARCH_LABEL[r.architecture] ?? r.architecture}</td>
-                <td className="px-3 py-2 tabular-nums">{fmtNum(r.summary.rps, 1)}</td>
-                <td className="px-3 py-2 tabular-nums">{fmtNum(r.summary.latencyMs?.p50)}</td>
-                <td className="px-3 py-2 tabular-nums">{fmtNum(r.summary.latencyMs?.p95)}</td>
-                <td className="px-3 py-2 tabular-nums">{fmtNum(r.summary.latencyMs?.p99)}</td>
-                <td className="px-3 py-2 tabular-nums">{fmtNum(r.summary.outcomes?.ok)}</td>
-                <td className="px-3 py-2 tabular-nums">{fmtNum(r.summary.outcomes?.business)}</td>
-                <td className="px-3 py-2 tabular-nums">{fmtNum(r.summary.outcomes?.technical)}</td>
-                <td className="px-3 py-2 tabular-nums">{side?.oversoldSeats ?? side?.overbookedSections ?? '—'}</td>
-                <td className="px-3 py-2 tabular-nums">{side?.duplicates ?? '—'}</td>
-              </tr>
-            );
-          })}
-        </Table>
-      </Card>
-    </>
   );
 }
 
@@ -490,7 +387,7 @@ export function MonitoringPage() {
         <>
           <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
             <Stat icon={Gauge} label="Solicitudes/s (gateway)" value={fmtNum(p.rps, 1)} />
-            <Stat icon={Timer} label="p95 (ms)" value={fmtNum(p.p95)} />
+            <Stat icon={Timer} label="p95 a través del gateway (ms)" value={fmtNum(p.p95)} />
             <Stat icon={Cable} label="Conexiones a PostgreSQL" value={fmtNum(p.dbConnections)} />
             <Stat icon={AlertOctagon} label="Errores 5xx (último intervalo)" value={fmtNum(p.errors5xx)} tone={p.errors5xx ? 'bad' : 'good'} />
           </div>

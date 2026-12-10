@@ -15,6 +15,7 @@
     "build": "npm run build -w @sga/common && npm run build --workspaces --if-present --include-workspace-root=false",
     "seed": "node database/seed/seed.js",
     "test:unit": "node --test tests/unit/*.test.mjs",
+    "test:comparison": "node tests/integration/lab-comparison.test.mjs",
     "test:concurrency": "node tests/integration/concurrency.test.mjs",
     "test:migration": "node tests/integration/migration.test.mjs",
     "test:faults": "node tests/integration/fault-isolation.test.mjs",

@@ -202,7 +202,7 @@ services:
       AUTH_URL: http://auth:3001
       STUDENTS_URL: http://students:3002
       ACADEMIC_URL: http://academic:3003
-      ENROLLMENT_URLS: http://enrollment-1:3004,http://enrollment-2:3004,http://enrollment-3:3004
+      ENROLLMENT_URLS: "${ENROLLMENT_URLS:-http://enrollment-1:3004,http://enrollment-2:3004,http://enrollment-3:3004}"
       GRADES_URL: http://grades:3005
       PROMOTION_URL: http://promotion:3006
       WELFARE_URL: http://welfare:3007
@@ -228,7 +228,8 @@ services:
       LAB_TARGET_URL: http://nginx
       LAB_AUTH_URL: http://api-gateway:8080
       LAB_GATEWAY_URL: http://api-gateway:8080
-      LAB_METRIC_TARGETS: legacy=http://legacy:4000,enrollment-1=http://enrollment-1:3004,enrollment-2=http://enrollment-2:3004,enrollment-3=http://enrollment-3:3004,auth=http://auth:3001,gym=http://gym:3009,api-gateway=http://api-gateway:8080
+      LAB_METRIC_TARGETS: "${LAB_METRIC_TARGETS:-legacy=http://legacy:4000,enrollment-1=http://enrollment-1:3004,enrollment-2=http://enrollment-2:3004,enrollment-3=http://enrollment-3:3004,auth=http://auth:3001,gym=http://gym:3009,api-gateway=http://api-gateway:8080}"
+      LAB_ENVIRONMENT: "${LAB_ENVIRONMENT:-Laboratorio SGA}"
       K6_PROMETHEUS_RW_SERVER_URL: http://prometheus:9090/api/v1/write
       DOCKER_NETWORK: sga_backend
     volumes:
