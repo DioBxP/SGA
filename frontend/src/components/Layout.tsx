@@ -1,7 +1,7 @@
 import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { useEffect, useRef, useState } from 'react';
 import {
-  ChevronRight, LayoutDashboard, BookOpenCheck, GraduationCap, HandCoins, Stethoscope, Dumbbell, ShieldCheck, LogOut, Menu, X, Users,
+  ArrowRightLeft, ChevronDown, ChevronRight, LayoutDashboard, BookOpenCheck, GraduationCap, HandCoins, Stethoscope, Dumbbell, ShieldCheck, LogOut, Menu, X, Users,
   ClipboardList, TrendingUp, CalendarCheck2, GitBranch, Network, Activity, Gauge, Scale, Zap, History, KeyRound, Bell,
   type LucideIcon,
 } from 'lucide-react';
@@ -12,48 +12,62 @@ import PortalBrand from '@/components/PortalBrand';
 import { PageIconContext } from '@/components/ui';
 
 type Item = { to: string; label: string; icon: LucideIcon };
-const STUDENT_NAV: { title: string; items: Item[] }[] = [
-  { title: 'Académico', items: [
-    { to: '/', label: 'Mi panel', icon: LayoutDashboard },
-    { to: '/matricula', label: 'Matrícula', icon: BookOpenCheck },
-    { to: '/notas', label: 'Notas e historial', icon: GraduationCap },
-  ] },
-  { title: 'Bienestar y servicios', items: [
-    { to: '/becas', label: 'Becas', icon: HandCoins },
-    { to: '/citas', label: 'Citas de bienestar', icon: Stethoscope },
-    { to: '/gimnasio', label: 'Gimnasio', icon: Dumbbell },
-  ] },
-  { title: 'Mi cuenta', items: [
-    { to: '/notificaciones', label: 'Notificaciones', icon: Bell },
-    { to: '/sesiones', label: 'Mis sesiones', icon: KeyRound },
-  ] },
-];
+type Section = { title: string; items: Item[]; expandable?: boolean };
 
-const NAV: Record<string, Item[]> = {
-  teacher: [{ to: '/', label: 'Mis paralelos y notas', icon: ClipboardList }],
+const NAV: Record<string, Section[]> = {
+  student: [
+    { title: 'Académico', items: [
+      { to: '/', label: 'Mi panel', icon: LayoutDashboard },
+      { to: '/matricula', label: 'Matrícula', icon: BookOpenCheck },
+      { to: '/notas', label: 'Notas e historial', icon: GraduationCap },
+    ] },
+    { title: 'Trámites y servicios', expandable: true, items: [
+      { to: '/becas', label: 'Becas', icon: HandCoins },
+      { to: '/citas', label: 'Citas de bienestar', icon: Stethoscope },
+      { to: '/gimnasio', label: 'Gimnasio', icon: Dumbbell },
+    ] },
+    { title: 'Mi cuenta', expandable: true, items: [
+      { to: '/notificaciones', label: 'Notificaciones', icon: Bell },
+      { to: '/sesiones', label: 'Mis sesiones', icon: KeyRound },
+    ] },
+  ],
+  teacher: [{ title: '', items: [{ to: '/', label: 'Mis paralelos y notas', icon: ClipboardList }] }],
   academic_admin: [
-    { to: '/', label: 'Matrícula: estado', icon: LayoutDashboard },
-    { to: '/estudiantes', label: 'Estudiantes', icon: Users },
-    ...(hosted ? [{ to: '/cuentas', label: 'Cuentas', icon: KeyRound }] : []),
-    { to: '/paralelos', label: 'Paralelos y cupos', icon: ClipboardList },
-    { to: '/promocion', label: 'Promoción', icon: TrendingUp },
-    { to: '/becas-revision', label: 'Becas', icon: HandCoins },
+    { title: 'Gestión académica', items: [
+      { to: '/', label: 'Seguimiento de matrícula', icon: LayoutDashboard },
+      { to: '/paralelos', label: 'Paralelos y cupos', icon: ClipboardList },
+      { to: '/estudiantes', label: 'Estudiantes', icon: Users },
+    ] },
+    { title: 'Otros trámites', expandable: true, items: [
+      ...(hosted ? [{ to: '/cuentas', label: 'Cuentas', icon: KeyRound }] : []),
+      { to: '/promocion', label: 'Promoción', icon: TrendingUp },
+      { to: '/becas-revision', label: 'Becas', icon: HandCoins },
+    ] },
   ],
-  welfare_staff: [
+  welfare_staff: [{ title: 'Bienestar', items: [
     { to: '/', label: 'Agenda de citas', icon: CalendarCheck2 },
-    { to: '/becas-revision', label: 'Becas', icon: HandCoins },
-  ],
+    { to: '/becas-revision', label: 'Revisión de becas', icon: HandCoins },
+  ] }],
   infra_admin: [
-    { to: '/', label: 'Arquitectura en vivo', icon: Network },
-    { to: '/migracion', label: 'Migración (Strangler Fig)', icon: GitBranch },
-    ...(!hosted ? [
-      { to: '/stress-lab', label: 'Stress Lab', icon: Gauge },
-      { to: '/comparacion', label: 'Comparar arquitecturas', icon: Scale },
-      { to: '/monitoreo', label: 'Monitoreo', icon: Activity },
-      { to: '/fallos', label: 'Simulación de fallos', icon: Zap },
-    ] : []),
-    { to: '/eventos', label: 'Eventos y auditoría', icon: History },
-    { to: '/seguridad', label: 'Seguridad y sesiones', icon: ShieldCheck },
+    { title: hosted ? 'Operación del servidor' : 'Recorrido del laboratorio', items: hosted
+      ? [{ to: '/', label: 'Servicios y rutas', icon: Network }]
+      : [
+        { to: '/', label: 'Migrar un servicio', icon: GitBranch },
+        { to: '/pruebas-matricula', label: 'Probar Matrículas', icon: Gauge },
+        { to: '/resultados', label: 'Ver resultados', icon: Scale },
+      ],
+    },
+    { title: 'Herramientas avanzadas', expandable: true, items: [
+      ...(!hosted ? [
+        { to: '/arquitectura', label: 'Arquitectura en vivo', icon: Network },
+        { to: '/migracion', label: 'Migración por dominio', icon: ArrowRightLeft },
+        { to: '/stress-lab', label: 'Stress Lab personalizado', icon: Gauge },
+        { to: '/monitoreo', label: 'Monitoreo', icon: Activity },
+        { to: '/fallos', label: 'Simulación de fallos', icon: Zap },
+      ] : []),
+      { to: '/eventos', label: 'Eventos y auditoría', icon: History },
+      { to: '/seguridad', label: 'Seguridad y sesiones', icon: ShieldCheck },
+    ] },
   ],
 };
 
@@ -65,7 +79,7 @@ export default function Layout() {
   const menuButton = useRef<HTMLButtonElement>(null);
   const menuCloseButton = useRef<HTMLButtonElement>(null);
   const isStudent = user.role === 'student';
-  const sections = isStudent ? STUDENT_NAV : [{ title: '', items: NAV[user.role] ?? [] }];
+  const sections = NAV[user.role] ?? [];
   const items = sections.flatMap((section) => section.items);
   const current = items.find((item) => item.to === pathname);
   const role = ROLE_LABEL[user.role];
@@ -109,10 +123,8 @@ export default function Layout() {
               </button>
             </div>
             <nav className="min-h-0 flex-1 space-y-4 overflow-y-auto overscroll-contain px-3 py-5" aria-label="Menú principal">
-              {sections.map(({ title, items: links }) => (
-                <div key={title} className="space-y-1">
-                  {title && <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-uleam-300/90">{title}</p>}
-                  {links.map((item) => (
+              {sections.map(({ title, items: links, expandable }) => {
+                const menuLinks = links.map((item) => (
                     <NavLink
                       key={item.to}
                       to={item.to}
@@ -129,9 +141,25 @@ export default function Layout() {
                       <item.icon className="h-[17px] w-[17px] shrink-0 opacity-80 transition-opacity group-hover:opacity-100 group-aria-[current=page]:opacity-100" aria-hidden="true" />
                       <span className="flex-1">{item.label}</span>
                     </NavLink>
-                  ))}
-                </div>
-              ))}
+                ));
+                if (expandable) {
+                  return (
+                    <details key={title} className="group/menu rounded-lg" open={links.some((item) => item.to === pathname) || undefined}>
+                      <summary className="flex min-h-10 cursor-pointer list-none items-center justify-between gap-2 rounded-lg px-3 text-sm font-semibold text-uleam-200 hover:bg-white/10 focus-visible:outline-white [&::-webkit-details-marker]:hidden">
+                        {title}
+                        <ChevronDown className="h-4 w-4 shrink-0 group-open/menu:rotate-180" aria-hidden="true" />
+                      </summary>
+                      <div className="mt-1 space-y-1">{menuLinks}</div>
+                    </details>
+                  );
+                }
+                return (
+                  <div key={title} className="space-y-1">
+                    {title && <p className="px-3 pb-1.5 text-[11px] font-semibold uppercase tracking-[0.08em] text-uleam-300/90">{title}</p>}
+                    {menuLinks}
+                  </div>
+                );
+              })}
             </nav>
             <div className="shrink-0 border-t border-white/10 p-4">
               <div className="flex items-center gap-3">

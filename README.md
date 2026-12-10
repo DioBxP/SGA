@@ -6,6 +6,13 @@
 
 Sistema de gestión académica (matrícula, calificaciones, promoción, bienestar, becas y gimnasio) que reemplaza **por partes** un monolito anticuado por 10 microservicios, sin apagar nunca el sistema, y una herramienta propia (**SGA Stress Lab**) para medir qué pasa cuando 500 o 1000 estudiantes se matriculan a la vez. Todo corre en local, sin servicios en la nube.
 
+## Recorrido del laboratorio
+
+En el rol **Infraestructura**, abran **Migrar un servicio** para demostrar Gimnasio, **Probar Matrículas** para lanzar la misma carga en dos arquitecturas y **Ver resultados** para consultar la comparación o la evidencia guardada. El resto de funciones técnicas está en **Herramientas avanzadas**.
+
+- [Guía de exposición en tres pasos](docs/guia-exposicion.md)
+- [Preparar Matrículas en un nodo separado](docs/despliegue-servidor.md#prueba-de-matrículas-en-un-nodo-separado)
+
 ## Qué incluye
 
 | Componente | Carpeta | Tecnología |
@@ -67,6 +74,8 @@ bash scripts/local-start.sh && REPORT_DIR=tests/reports npm run test:all
 ```
 
 **Integración continua:** cada push a `main` y cada Pull Request ejecutan [GitHub Actions](.github/workflows/ci.yml): compilación del backend y pruebas unitarias, verificación de tipos y compilación del frontend, validación de `docker-compose` (local y servidor) y construcción de las tres imágenes Docker. Las pruebas de integración necesitan el stack completo y se corren en local.
+
+En un laboratorio aislado con datos de demostración, `npm run test:comparison` comprueba el agrupamiento de dos corridas y la verificación en PostgreSQL. La prueba reinicia las matrículas del período de demostración.
 
 ## Documentación
 

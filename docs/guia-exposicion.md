@@ -1,54 +1,47 @@
-# Guía de exposición (20 a 25 minutos)
+# Demostración del SGA en tres pasos
 
-Antes de empezar: `docker compose up -d`, abrir http://localhost en dos navegadores (o uno normal y uno en modo incógnito) y Grafana en otra pestaña. Ejecutar una vez `docker compose run --rm seed node database/seed/seed.js --reset` para partir de datos limpios.
+**Objetivo.** Mostrar cuándo conviene extraer un servicio de un monolito y cómo se verifica el resultado. Gimnasio demuestra la migración. Matrículas demuestra la integridad bajo concurrencia.
 
-## 1. El problema (3 min)
+## Preparación
 
-- Mostrar el diagrama del monolito (`docs/arquitectura.md` §2) y las limitaciones.
-- Mensaje: *el problema del monolito con 1000 estudiantes no es solo la velocidad: es que vende cupos que no existen*.
+Levanten el entorno local con datos de demostración y `LAB_MODE=true`. Ingresen con el rol Infraestructura y mantengan una segunda sesión de estudiante para comprobar reservas. El perfil de servidor usa **Servicios y rutas**, auditoría y seguridad para la operación habitual.
 
-## 2. Por qué este orden (3 min)
+Revisen que Gimnasio y Matrículas aparezcan en el monolito antes de la demo de migración. Abran **Ver resultados** y comprueben que carga la evidencia guardada. Para ejecutar la comparación durante la exposición, inícienla con anticipación porque primero se preparan las sesiones de prueba.
 
-- Matriz de priorización (`docs/matriz-priorizacion.md`): Gimnasio 4,70 → Matrículas 1,20.
-- Regla: empezar donde un error cuesta poco; la mayor carga se ataca cuando la plataforma ya demostró que funciona.
+## 1. Migrar un servicio
 
-## 3. Migrar Gimnasio sin interrumpir el SGA (4 min)
+1. Abran **Migrar un servicio** y señalen que el gateway dirige Gimnasio al monolito. Hagan una reserva como estudiante.
+2. Pulsen **Migrar Gimnasio**. Muestren los turnos y las reservas copiados, el conteo y la coincidencia de la huella de datos.
+3. Hagan otra reserva y pulsen **Revertir Gimnasio**. Verifiquen que la reserva aparece en el portal de estudiante después de volver al monolito.
+4. Señalen la fase de Matrículas al final de la pantalla. Depende de estudiantes, gestión académica, calificaciones, autenticación y notificaciones.
 
-1. Entrar como `infra` → **Arquitectura en vivo**: todo en el monolito.
-2. En el otro navegador, entrar como `e00010` → **Gimnasio**: reservar; la etiqueta dice *monolito*.
-3. **Migración** → *Migrar* Gimnasio. Señalar: dependencias, solo lectura, drenaje, copia, verificación (huellas iguales).
-4. Volver al estudiante: reservar otro turno → *servicio nuevo*. La matrícula sigue en el monolito (coexistencia).
-5. *Revertir* y mostrar que la reserva hecha en el servicio nuevo sigue ahí.
+Durante la copia, el dominio antiguo queda en solo lectura. Las escrituras de ese dominio pueden recibir una respuesta temporal de indisponibilidad. El gateway mueve la ruta cuando la verificación pasa. [Procedimiento técnico](plan-migracion-y-reversion.md)
 
-## 4. Cinco dispositivos y último cupo (5 min)
+## 2. Probar Matrículas
 
-Opción en vivo: `npm run test:concurrency` (≈2 min) y comentar la salida:
+1. En **Probar Matrículas**, elijan **500** o **1.000** estudiantes y pulsen **Comparar monolito y microservicios**. El laboratorio prepara datos ficticios, mantiene la misma duración y usa el mismo motor en ambas corridas.
+2. Muestren el estado de cada corrida. La pantalla enlaza también la evidencia del caso de cinco estudiantes por el último cupo.
+3. Expliquen la garantía. PostgreSQL confirma la operación con una transacción, comprueba la disponibilidad al tomar el cupo y aplica unicidad a la matrícula vigente del estudiante por materia y período.
 
-- Monolito: el mismo estudiante termina con 3 a 5 matrículas de la misma materia; sobrecupo en 18–20 de 20 intentos con 5 estudiantes por el último cupo; doble clic → 7 a 9 registros.
-- Microservicios: máximo 2 sesiones; 1 matrícula válida; nunca más de un ganador; doble clic → 1 registro y 9 repeticiones con la respuesta original.
+El comparador necesita un entorno aislado porque vuelve a preparar las matrículas del período. Para validar el agrupamiento de resultados con cuatro estudiantes de prueba, ejecuten `npm run test:comparison` sobre el laboratorio levantado. [Evidencia de concurrencia](evidencia/pruebas/concurrencia.json)
 
-Opción manual: con el estudiante, marcar *Simular otro dispositivo* en tres pestañas incógnito → el tercer inicio de sesión muestra el límite; en la segunda pestaña, la matrícula avisa *abierta en otro dispositivo*.
+## 3. Ver resultados
 
-## 5. 500 y 1000 usuarios (5 min)
+Abran la comparación recién ejecutada o seleccionen **Mediciones guardadas de 500 y 1.000 usuarios**. Las mediciones guardadas se hicieron con el motor nativo en una máquina de 2 vCPU y 7 GB de RAM compartida con el sistema.
 
-- **Stress Lab**: 500 usuarios, carga, matrícula, arquitectura actual → *Iniciar*. Mientras corre, abrir Grafana (tablero *SGA 2.0 · Visión general*).
-- **Comparar arquitecturas**: mostrar resultados ya ejecutados (tabla y gráfico) y leerlos con honestidad: en un solo equipo los microservicios pueden ser más lentos (más procesos y saltos de red compitiendo por la misma CPU); su ventaja es la corrección, el aislamiento de fallos y la posibilidad de escalar solo Matrículas en otro hardware.
-
-## 6. Si se cae Gimnasio, la matrícula sigue (3 min)
-
-**Simulación de fallos** → detener `sga-gym`. **Arquitectura en vivo** lo muestra en rojo. El estudiante se matricula y consulta notas sin problema; Gimnasio responde *no disponible* en milisegundos (no se cuelga). Iniciarlo de nuevo.
-
-## 7. Cierre (2 min)
-
-- Hallazgos reales durante el desarrollo, corregidos gracias a las pruebas: escrituras tardías al migrar (→ drenaje), pérdida de microsegundos al copiar (→ copia como texto), caída de una instancia por conexión cortada (→ manejador de errores), candados de sesiones inexistentes (→ resincronización de Redis).
-- Próximo paso: fase 0 con datos reales del SGA de la ULEAM.
-
-## Preguntas probables
-
-| Pregunta | Respuesta corta |
+| Qué se muestra | De dónde sale |
 | --- | --- |
-| ¿Por qué no Redis para los cupos? | Redis acelera, pero puede caerse o perder datos; la garantía está en PostgreSQL (prueba con Redis caído: sigue sin duplicar) |
-| ¿Y si se cae el gateway? | Es el punto único del patrón (AWS lo advierte); se mitiga con lógica mínima y réplicas detrás de NGINX |
-| ¿Por qué microservicios si fueron más lentos? | Porque se miden en un solo equipo saturado; permiten escalar solo Matrículas, aislar fallos y desplegar sin detener todo |
-| ¿Cómo evitan que el monolito y el nuevo escriban a la vez? | Un solo escritor por dominio: solo lectura + drenaje antes de copiar |
-| ¿Qué es Torollo? | Lo interpretamos como Taurus (bzt); el repositorio incluye configuraciones Taurus que ejecutan el mismo escenario k6 |
+| Latencia p95 del cliente | Solicitudes HTTP que registra el generador de carga |
+| Tiempo a través del gateway | Histograma del gateway visible en Prometheus y Grafana |
+| Errores técnicos | Errores y tiempos de espera registrados por el generador |
+| Duplicados y paralelos con sobrecupo | Consultas de verificación en PostgreSQL |
+
+En la evidencia guardada de 1.000 usuarios, el servicio nuevo terminó con cero paralelos con sobrecupo. En el equipo compartido, su p95 fue de 4,82 s y el del monolito de 3,59 s. El siguiente experimento compara una y dos instancias de Matrículas en otro nodo con la misma carga. [Informe de rendimiento](informe-rendimiento.md) · [Despliegue en otro nodo](despliegue-servidor.md#prueba-de-matrículas-en-un-nodo-separado)
+
+## Reparto para la exposición
+
+- La primera persona hace la reserva, migra Gimnasio y verifica la reversión.
+- La segunda explica la prueba del último cupo y cómo se prepara la comparación de carga.
+- La tercera lee los resultados y explica qué medirían al mover Matrículas a otro nodo.
+
+El diagrama completo, Monitoreo, Simulación de fallos, Auditoría y Seguridad están en **Herramientas avanzadas**.

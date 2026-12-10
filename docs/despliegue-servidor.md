@@ -31,3 +31,25 @@ Secretaría abre **Cuentas** y vincula cada estudiante o docente con su código 
 ## Verificación antes de publicar
 
 Cargar el padrón y los catálogos validados. Probar el alta de una cuenta por Secretaría, el primer ingreso y cambio de contraseña, matrícula, calificaciones, bienestar, becas y gimnasio con sus roles correspondientes. Comprobar que los respaldos se pueden restaurar y acordar la operación y recuperación de cuentas con los responsables del sistema.
+
+## Prueba de Matrículas en un nodo separado
+
+Este perfil sirve para ensayar el escalado en una red privada de laboratorio. La máquina principal conserva NGINX, el gateway y las bases preparadas con los datos de demostración. El segundo nodo ejecuta únicamente Matrículas. Un tercer equipo puede generar la carga para evitar compartir CPU con los servidores.
+
+1. En el nodo de Matrículas, clonen la misma revisión que está en la máquina principal. En su `.env`, definan `ENROLLMENT_BIND_IP` con la IP privada de ese nodo. Configuren las conexiones privadas a PostgreSQL (`PGHOST`, `PGPORT`, `PGUSER`, `PGPASSWORD`), Redis (`REDIS_HOST`, `REDIS_PORT`) y RabbitMQ (`RABBITMQ_URL`). Usen el mismo `ACADEMIC_PERIOD` y `JWT_SECRET` que la instalación principal.
+2. En el nodo de Matrículas, validen la configuración e inicien la instancia.
+
+~~~bash
+docker compose -f docker-compose.enrollment-node.yml config --quiet
+docker compose -f docker-compose.enrollment-node.yml up -d --build
+docker compose -f docker-compose.enrollment-node.yml ps
+~~~
+
+3. En la máquina principal, definan `ENROLLMENT_URLS` con las direcciones de las instancias que van a recibir tráfico. Para observar la instancia desde el laboratorio, inclúyanla también en `LAB_METRIC_TARGETS` y definan `LAB_ENVIRONMENT` con una descripción del entorno medido.
+4. Vuelvan a crear gateway y Stress Lab para aplicar la configuración. En **Arquitectura en vivo**, comprueben que el gateway ve la instancia remota en estado disponible y que la ruta de Matrículas apunta al servicio nuevo.
+
+~~~bash
+docker compose up -d --no-deps --force-recreate api-gateway stress-lab
+~~~
+
+Usen la base PostgreSQL de Matrículas compartida por todas las instancias. En cada variante, preparen los mismos datos, lancen la misma carga y registren p95 del cliente, errores técnicos, duplicados y sobrecupos. El perfil publica únicamente el puerto de Matrículas en la dirección privada configurada. La conectividad privada a las dependencias se prepara antes de arrancar el nodo. Para operar con datos institucionales, la infraestructura y el acceso a esas dependencias requieren validación de la universidad.

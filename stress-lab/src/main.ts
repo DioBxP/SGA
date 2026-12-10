@@ -13,7 +13,7 @@ import { tmpdir } from 'os';
 import { join } from 'path';
 import type { Pool } from 'pg';
 import type { Response } from 'express';
-import { bootstrapService, PG, Roles, BusinessError, camel, reqInt, reqEnum, env, envBool, CURRENT_PERIOD, rawToken, AuthUser, CurrentUser } from '@sga/common';
+import { bootstrapService, PG, Roles, BusinessError, camel, reqInt, reqEnum, reqUuid, env, envBool, CURRENT_PERIOD, rawToken, AuthUser, CurrentUser } from '@sga/common';
 import { NativeEngine, RunParams } from './native-engine';
 import { Sampler, Point } from './sampler';
 import { chaos, chaosTargets, dockerAvailable, ACTIONS, ChaosAction } from './docker';
@@ -43,6 +43,20 @@ function k6Binary(): string | null {
   }
 }
 
+interface ComparisonStep {
+  vus: number;
+  architecture: (typeof ARCHS)[number];
+  status: 'EJECUTANDO' | 'COMPLETADA' | 'FALLIDA' | 'DETENIDA';
+  runId?: string;
+  error?: string;
+}
+
+interface ComparisonQueue {
+  id: string;
+  status: 'EJECUTANDO' | 'COMPLETADA' | 'FALLIDA';
+  steps: ComparisonStep[];
+}
+
 interface ActiveRun {
   id: string;
   params: any;
@@ -60,7 +74,8 @@ interface ActiveRun {
 @Injectable()
 class LabService {
   active: ActiveRun | null = null;
-  compareQueue: { id: string; status: string; steps: any[] } | null = null;
+  private starting = false;
+  compareQueue: ComparisonQueue | null = null;
 
   constructor(@Inject(PG) private readonly pool: Pool) {}
 
@@ -106,7 +121,10 @@ class LabService {
   }
 
   async restore(token: string) {
-    await fetch(`${GATEWAY_URL()}/api/admin/preset/restore`, { method: 'POST', headers: { authorization: `Bearer ${token}` } }).catch(() => undefined);
+    const response = await fetch(GATEWAY_URL() + '/api/admin/preset/restore', {
+      method: 'POST', headers: { authorization: 'Bearer ' + token },
+    });
+    if (!response.ok) throw new Error('El gateway no pudo restaurar las rutas anteriores (HTTP ' + response.status + ').');
   }
 
   validate(body: any) {
@@ -125,23 +143,38 @@ class LabService {
     };
   }
 
-  async start(body: any, user: AuthUser, token: string): Promise<{ id: string }> {
-    if (this.active) throw new BusinessError(409, 'PRUEBA_EN_CURSO', 'Ya hay una prueba en ejecución; deténgala o espere');
+  async start(body: any, user: AuthUser, token: string, comparisonId?: string): Promise<{ id: string }> {
+    const comparison = this.compareQueue;
+    const reserved = comparison?.status === 'EJECUTANDO' && comparison.id !== comparisonId;
+    if (this.active || this.starting || reserved) {
+      throw new BusinessError(409, 'PRUEBA_EN_CURSO', 'Ya hay una prueba o comparación en ejecución');
+    }
     const p = this.validate(body);
     if ((p.architecture !== 'current' || p.resetData) && !envBool('LAB_MODE', false)) {
       throw new BusinessError(403, 'SOLO_LABORATORIO', 'Cambiar de arquitectura o reiniciar datos requiere LAB_MODE=true (entorno aislado)');
     }
-    const k6 = k6Binary();
-    const engine: 'k6' | 'native' = p.engine === 'native' ? 'native' : p.engine === 'k6' ? (k6 ? 'k6' : (() => { throw new BusinessError(422, 'K6_NO_DISPONIBLE', 'k6 no está instalado en este equipo; use el motor nativo'); })()) : k6 ? 'k6' : 'native';
+    const k6 = p.engine !== 'native' && Boolean(k6Binary());
+    if (p.engine === 'k6' && !k6) {
+      throw new BusinessError(422, 'K6_NO_DISPONIBLE', 'k6 no está instalado en este equipo; use el motor nativo');
+    }
+
+    const engine = k6 ? 'k6' : 'native';
     const id = randomUUID();
-    await this.pool.query(
-      `INSERT INTO test_runs (id, scenario, params, architecture, status, requested_by) VALUES ($1,$2,$3,$4,'EJECUTANDO',$5)`,
-      [id, `${p.profile}/${p.operation}`, JSON.stringify({ ...p, engine }), p.architecture, user.username],
-    );
-    const sampler = new Sampler(GATEWAY_URL(), METRIC_TARGETS(), this.pool);
-    this.active = { id, params: { ...p, engine }, startedAt: Date.now(), engine, sampler, k6Vus: 0, log: [], stopRequested: false, phase: 'preparando' };
-    void this.execute(this.active, token).catch((e) => console.error('[lab]', e));
-    return { id };
+    const params = { ...p, engine, comparisonId, environment: env('LAB_ENVIRONMENT', 'Laboratorio SGA') };
+
+    this.starting = true;
+    try {
+      await this.pool.query(
+        "INSERT INTO test_runs (id, scenario, params, architecture, status, requested_by) VALUES ($1,$2,$3,$4,'EJECUTANDO',$5)",
+        [id, p.profile + '/' + p.operation, JSON.stringify(params), p.architecture, user.username],
+      );
+      const sampler = new Sampler(GATEWAY_URL(), METRIC_TARGETS(), this.pool);
+      this.active = { id, params, startedAt: Date.now(), engine, sampler, k6Vus: 0, log: [], stopRequested: false, phase: 'preparando' };
+      void this.execute(this.active, token).catch((e) => console.error('[lab]', e));
+      return { id };
+    } finally {
+      this.starting = false;
+    }
   }
 
   private async execute(run: ActiveRun, token: string) {
@@ -149,6 +182,7 @@ class LabService {
     let status = 'COMPLETADA';
     let error: string | null = null;
     let summary: any = null;
+    let switchedRoutes = false;
     const timer = setInterval(() => {
       const t = (Date.now() - run.startedAt) / 1000;
       const vus = run.native ? run.native.vus : run.k6Vus;
@@ -156,6 +190,7 @@ class LabService {
     }, 2000);
     try {
       await this.preset(p.architecture, token);
+      switchedRoutes = p.architecture !== 'current';
       if (p.resetData) {
         run.phase = 'reiniciando datos de matrícula';
         await db.resetEnrollmentPeriod(CURRENT_PERIOD());
@@ -183,13 +218,27 @@ class LabService {
     } finally {
       clearInterval(timer);
       await run.sampler.tick((Date.now() - run.startedAt) / 1000, 0).catch(() => undefined);
-      if (p.architecture !== 'current') await this.restore(token);
+      if (switchedRoutes) {
+        try {
+          await this.restore(token);
+        } catch (restoreError: any) {
+          status = 'FALLIDA';
+          error = [error, restoreError.message].filter(Boolean).join(' · ');
+        }
+      }
       const verification = await this.integrity().catch((e) => ({ error: e.message }));
-      await this.pool.query(
-        `UPDATE test_runs SET status=$2, finished_at=now(), summary=$3, timeseries=$4, verification=$5, log_tail=$6, error=$7 WHERE id=$1`,
-        [run.id, status, JSON.stringify(summary), JSON.stringify(run.sampler.points), JSON.stringify(verification), run.log.slice(-60).join('\n'), error],
-      );
-      this.active = null;
+      if ('error' in verification && status === 'COMPLETADA') {
+        status = 'FALLIDA';
+        error = 'No se pudo verificar la integridad en PostgreSQL.';
+      }
+      try {
+        await this.pool.query(
+          'UPDATE test_runs SET status=$2, finished_at=now(), summary=$3, timeseries=$4, verification=$5, log_tail=$6, error=$7 WHERE id=$1',
+          [run.id, status, JSON.stringify(summary), JSON.stringify(run.sampler.points), JSON.stringify(verification), run.log.slice(-60).join('\n'), error],
+        );
+      } finally {
+        this.active = null;
+      }
     }
   }
 
@@ -278,35 +327,61 @@ class LabService {
     };
   }
 
-  /** Comparación de arquitecturas: misma carga, mismos datos, mismo hardware, una tras otra. */
+  /** Conserva las corridas de un mismo experimento bajo el mismo identificador. */
   async compare(body: any, user: AuthUser, token: string) {
-    if (!envBool('LAB_MODE', false)) throw new BusinessError(403, 'SOLO_LABORATORIO', 'La comparación requiere LAB_MODE=true');
-    if (this.compareQueue?.status === 'EJECUTANDO' || this.active) throw new BusinessError(409, 'PRUEBA_EN_CURSO', 'Ya hay pruebas en ejecución');
-    const loads: number[] = (Array.isArray(body?.loads) ? body.loads : [500, 1000]).map((v: unknown) => reqInt(v, 'loads', 1, 2000));
-    const archs: string[] = (Array.isArray(body?.architectures) ? body.architectures : ['monolith', 'current', 'microservices']).map((a: unknown) => reqEnum(a, 'architectures', ARCHS));
-    const durationS = reqInt(body?.durationS ?? 60, 'durationS', 10, 900);
-    const id = randomUUID();
-    this.compareQueue = { id, status: 'EJECUTANDO', steps: [] };
+    if (!envBool('LAB_MODE', false)) {
+      throw new BusinessError(403, 'SOLO_LABORATORIO', 'La comparación requiere LAB_MODE=true');
+    }
+    if (this.compareQueue?.status === 'EJECUTANDO' || this.active || this.starting) {
+      throw new BusinessError(409, 'PRUEBA_EN_CURSO', 'Ya hay pruebas en ejecución');
+    }
+    const requestedLoads: unknown[] = Array.isArray(body?.loads) ? body.loads : [500, 1000];
+    const requestedArchs: unknown[] = Array.isArray(body?.architectures) ? body.architectures : ['monolith', 'current', 'microservices'];
+    const loads = [...new Set(requestedLoads.map((v) => reqInt(v, 'loads', 1, Number(process.env.LAB_MAX_VUS || 2000))))];
+    const architectures = [...new Set(requestedArchs.map((v) => reqEnum(v, 'architectures', ARCHS)))];
+    if (!loads.length || !architectures.length) {
+      throw new BusinessError(422, 'COMPARACION_VACIA', 'Seleccione al menos una carga y una arquitectura');
+    }
+
+    const engineChoice = reqEnum(body?.engine ?? 'auto', 'engine', ['auto', 'k6', 'native'] as const);
+    const engine = engineChoice === 'auto' ? (k6Binary() ? 'k6' : 'native') : engineChoice;
+    const plan = this.validate({
+      ...body, engine, vus: loads[0], architecture: architectures[0], profile: 'load',
+      durationS: reqInt(body?.durationS ?? 60, 'durationS', 10, 900), resetData: true,
+    });
+    const queue: ComparisonQueue = { id: randomUUID(), status: 'EJECUTANDO', steps: [] };
+    this.compareQueue = queue;
+
     void (async () => {
-      for (const vus of loads) {
-        for (const architecture of archs) {
-          const step: any = { vus, architecture, status: 'EJECUTANDO' };
-          this.compareQueue!.steps.push(step);
-          try {
-            const { id: runId } = await this.start({ ...body, vus, architecture, durationS, profile: 'load', operation: body?.operation ?? 'enrollment', resetData: true, label: `comparacion ${id}` }, user, token);
-            step.runId = runId;
-            while (this.active?.id === runId) await new Promise((r) => setTimeout(r, 1000));
-            step.status = 'COMPLETADA';
-          } catch (e: any) {
+      const steps = loads.flatMap((vus) => architectures.map((architecture) => ({ vus, architecture })));
+      for (const [index, config] of steps.entries()) {
+        const step: ComparisonStep = { ...config, status: 'EJECUTANDO' };
+        queue.steps.push(step);
+        try {
+          const { id } = await this.start({ ...plan, ...config, label: 'comparacion ' + queue.id }, user, token, queue.id);
+          step.runId = id;
+          while (this.active?.id === id) await new Promise((resolve) => setTimeout(resolve, 1000));
+          const result = await this.pool.query('SELECT status, error FROM test_runs WHERE id = $1', [id]);
+          const run = result.rows[0];
+          if (run?.status === 'COMPLETADA' || run?.status === 'DETENIDA') {
+            step.status = run.status;
+          } else {
             step.status = 'FALLIDA';
-            step.error = e.message;
+            step.error = run?.error ?? 'No se pudo confirmar el resultado de la corrida.';
           }
-          await new Promise((r) => setTimeout(r, 5000)); // enfriamiento entre corridas
+        } catch (error: any) {
+          step.status = 'FALLIDA';
+          step.error = error.message;
         }
+        if (step.status !== 'COMPLETADA') break;
+        if (index < steps.length - 1) await new Promise((resolve) => setTimeout(resolve, 5000));
       }
-      this.compareQueue!.status = 'COMPLETADA';
-    })();
-    return { comparisonId: id };
+      queue.status = queue.steps.every((step) => step.status === 'COMPLETADA') ? 'COMPLETADA' : 'FALLIDA';
+    })().catch((error) => {
+      queue.status = 'FALLIDA';
+      console.error('[lab comparison]', error);
+    });
+    return { comparisonId: queue.id };
   }
 }
 
@@ -363,9 +438,12 @@ class LabController {
   }
 
   @Get('tests')
-  async list() {
-    const r = await this.pool.query(`SELECT id, scenario, params, architecture, status, requested_by, started_at, finished_at, summary, verification, error
-      FROM test_runs ORDER BY started_at DESC LIMIT 100`);
+  async list(@Query('comparisonId') comparisonId?: string) {
+    const id = comparisonId === undefined ? null : reqUuid(comparisonId, 'comparisonId');
+    const r = await this.pool.query(
+      "SELECT id, scenario, params, architecture, status, requested_by, started_at, finished_at, summary, verification, error " +
+      "FROM test_runs WHERE ($1::text IS NULL OR params->>'comparisonId' = $1) ORDER BY started_at DESC LIMIT 100", [id],
+    );
     return { items: r.rows.map(camel) };
   }
 
