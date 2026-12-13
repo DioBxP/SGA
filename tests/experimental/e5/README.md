@@ -10,6 +10,14 @@ Revisión de referencia del ZIP: d4472d8ad54116d9f031d659c059ce4dd6c0e71b.
 
     node tests/experimental/e5/pruebas-e5-componentes.mjs "<ruta al SGA-main extraído>" "<dependencias>" resultados_E5_componentes.json
 
+## PoC de patrones por HTTP local
+
+Desde la raíz del repositorio, con Node.js 22 o posterior y las dependencias de desarrollo instaladas:
+
+    node tests/experimental/e5/patrones-poc.mjs . resultados_E5_patrones_poc.json
+
+El arnés abre puertos temporales en 127.0.0.1, genera 13 olas y ejecuta tres pares por patrón. El [JSON publicado](../../../docs/evidencia/experimentos-e5/resultados_E5_patrones_poc.json) conserva cada observación, los resultados agregados y el veredicto del criterio, incluida una variante con costo excesivo en Citas. Para repartir el laboratorio, `SGA_E5_POC_PATTERN` acepta `E5-P01`, `E5-P02`, `E5-P03` o `E5-P04`. Ejecutar cada patrón por separado y nombrar sus archivos de forma distinta. Usar los mismos recursos y perfiles en base y variante. Los tiempos de esta PoC corresponden al arnés local. Para las latencias del sistema completo, ejecutar la siguiente sección.
+
 ## Corridas por el gateway
 
 Desde la raíz del repositorio, con PowerShell 7 y el motor de Docker Desktop activo:
@@ -24,8 +32,12 @@ El ejecutor genera un proyecto de Docker Compose con nombre y volumen independie
 | --- | --- |
 | Matrículas | 500 y 1.000 usuarios, monolito y microservicios, 15 s de rampa y 45 s sostenidos. El Stress Lab exporta p95, errores, códigos e integridad. |
 | Citas médicas | 20 turnos de capacidad uno por corrida. Cada turno recibe cinco solicitudes. La carga sube con grupos espaciados, alcanza un pico de cinco grupos simultáneos y continúa con grupos espaciados. Se comprueba una cita persistida por turno, los rechazos y el destino de cada solicitud. |
+| Degradación del legado | Mismas consultas a Matrículas y Bienestar, ambos en rutas nuevas. Compara el monolito disponible con el contenedor legado detenido. Registra estado de control, ruta, p95 y respuestas válidas. |
 | Becas | 50 estudiantes con dos envíos cada uno. El plan distribuye los envíos en rampa, pico y tramo sostenido. Se comparan Calificaciones disponible y el contenedor Calificaciones detenido en el proyecto aislado. Se comprueba estado persistido, unicidad y destino. |
+| Corte y reversión | En Gimnasio y Bienestar, crea un turno sintético, comprueba el contrato en el legado, migra y verifica huellas. Confirma una reserva en la ruta nueva, revierte y comprueba que sigue visible desde el legado. |
 
-El ejecutor alterna el orden de cada comparación y programa tres repeticiones de cada variante, 24 corridas en total. El escenario de Becas cubre la postulación con texto sintético y un reenvío. No incluye carga de documentos. La fase de preparación de sesiones se excluye de la carga medida.
+El ejecutor alterna el orden y programa tres repeticiones por variante, 30 corridas integrales de carga y seis cortes de migración. Becas cubre postulaciones de texto y reenvíos. Matrículas, citas y degradación del legado son los tres escenarios institucionales elegidos para la defensa. La preparación de sesiones queda fuera de la carga medida.
 
-Estado del ejecutor HTTP al 11 de diciembre de 2026: sintaxis y configuración de Compose validadas. El motor de Docker Desktop no inició en la sesión de trabajo y las corridas HTTP nuevas siguen pendientes.
+Para dividir el trabajo entre equipos de laboratorio, usar `-Escenario Matricula`, `Citas`, `Degradacion`, `Becas` o `Migracion`. `-SoloPreparar` verifica la configuración de Compose sin arrancar servicios; en esta modalidad no se necesita la contraseña de la semilla.
+
+El motor de Docker Desktop no inició en la sesión de trabajo. La sintaxis, la preparación de Compose y las corridas PoC HTTP se verificaron. Las corridas integrales nuevas y los seis cortes del ejecutor permanecen pendientes.

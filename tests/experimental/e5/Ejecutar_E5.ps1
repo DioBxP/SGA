@@ -2,6 +2,7 @@
 param(
     [Parameter(Mandatory=$true)][string]$SgaRoot,
     [string]$ReportDirectory,
+    [ValidateSet('Todos','Matricula','Citas','Becas','Degradacion','Migracion')][string]$Escenario = 'Todos',
     [switch]$SoloPreparar
 )
 
@@ -98,17 +99,38 @@ try {
     Invoke-Docker -Arguments ($composeArgs + @('up','--build','--wait','--wait-timeout','300'))
     foreach ($round in 1..3) {
         $architectures = if ($round % 2) { @('monolith','microservices') } else { @('microservices','monolith') }
-        foreach ($vus in 500,1000) {
-            foreach ($architecture in $architectures) { Run-Scenario 'matricula' $architecture $round $vus }
+        if ($Escenario -in 'Todos','Matricula') {
+            foreach ($vus in 500,1000) {
+                foreach ($architecture in $architectures) { Run-Scenario 'matricula' $architecture $round $vus }
+            }
         }
-        foreach ($architecture in $architectures) { Run-Scenario 'citas' $architecture $round }
+        if ($Escenario -in 'Todos','Citas') {
+            foreach ($architecture in $architectures) { Run-Scenario 'citas' $architecture $round }
+        }
         $conditions = if ($round % 2) { @('disponible','degradado') } else { @('degradado','disponible') }
-        foreach ($condition in $conditions) {
-            if ($condition -eq 'degradado') {
-                Invoke-Docker -Arguments ($composeArgs + @('stop','grades'))
-                try { Run-Scenario 'becas' $condition $round }
-                finally { Invoke-Docker -Arguments ($composeArgs + @('up','-d','--no-deps','--wait','--wait-timeout','90','grades')) }
-            } else { Run-Scenario 'becas' $condition $round }
+        if ($Escenario -in 'Todos','Becas') {
+            foreach ($condition in $conditions) {
+                if ($condition -eq 'degradado') {
+                    Invoke-Docker -Arguments ($composeArgs + @('stop','grades'))
+                    try { Run-Scenario 'becas' $condition $round }
+                    finally { Invoke-Docker -Arguments ($composeArgs + @('up','-d','--no-deps','--wait','--wait-timeout','90','grades')) }
+                } else { Run-Scenario 'becas' $condition $round }
+            }
+        }
+        if ($Escenario -in 'Todos','Degradacion') {
+            Run-Scenario 'preparar-degradacion' 'rutas' $round
+            try {
+                foreach ($condition in $conditions) {
+                    if ($condition -eq 'degradado') {
+                        Invoke-Docker -Arguments ($composeArgs + @('stop','legacy'))
+                        try { Run-Scenario 'degradacion' $condition $round }
+                        finally { Invoke-Docker -Arguments ($composeArgs + @('up','-d','--no-deps','--wait','--wait-timeout','90','legacy')) }
+                    } else { Run-Scenario 'degradacion' $condition $round }
+                }
+            } finally { Run-Scenario 'cerrar-degradacion' 'rutas' $round }
+        }
+        if ($Escenario -in 'Todos','Migracion') {
+            foreach ($domain in 'gym','welfare') { Run-Scenario 'migracion' $domain $round }
         }
     }
     Write-Host "Resultados en $resultDir"

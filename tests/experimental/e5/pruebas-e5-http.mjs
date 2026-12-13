@@ -152,7 +152,96 @@ async function scholarships() {
     } finally { await pool.end(); }
   } finally { await usePreset('restore'); }
 }
-const actions = { matricula: enrollment, citas: medical, becas: scholarships };
+
+async function legacyAvailability() {
+  const response = await http('/health/ready', { base: 'http://legacy:4000' });
+  return response.status === 200;
+}
+
+async function degradation() {
+  assert.ok(['disponible', 'degradado'].includes(variant));
+  const legacyBefore = await legacyAvailability();
+  assert.equal(legacyBefore, variant === 'disponible', 'La disponibilidad inicial del legado debe coincidir con el escenario');
+  const tokens = await cohort(25);
+  const waves = [
+    { phase: 'rampa', second: 0, amount: 5 }, { phase: 'rampa', second: 5, amount: 10 },
+    { phase: 'rampa', second: 10, amount: 15 }, { phase: 'pico', second: 15, amount: 25 },
+    { phase: 'sostenida', second: 25, amount: 15 }, { phase: 'sostenida', second: 35, amount: 15 },
+    { phase: 'sostenida', second: 45, amount: 15 }, { phase: 'sostenida', second: 59, amount: 15 },
+  ];
+  const routes = [
+    { domain: 'enrollment', path: '/api/enrollment/mine', valid: data => Array.isArray(data?.items) },
+    { domain: 'welfare', path: '/api/welfare/slots?kind=MEDICA', valid: data => Array.isArray(data?.items) },
+  ];
+  const start = performance.now();
+  const batches = await Promise.all(waves.map(async wave => {
+    await sleep(Math.max(0, wave.second * 1000 - (performance.now() - start)));
+    return Promise.all(tokens.slice(0, wave.amount).flatMap(token => routes.map(async route => {
+      const response = await http(route.path, { token });
+      return { ...slim(response), domain: route.domain, phase: wave.phase, second: wave.second,
+        valid: response.status === 200 && route.valid(response.data) };
+    })));
+  }));
+  const attempts = batches.flat();
+  const legacyAfter = await legacyAvailability();
+  const domains = Object.fromEntries(Object.entries(Object.groupBy(attempts, row => row.domain)).map(([domain, rows]) => [domain, stats(rows)]));
+  return { legacyBefore, legacyAfter, attempts, domains, ...stats(attempts),
+    reachedCriterion: legacyBefore === legacyAfter && attempts.every(row => row.valid && row.target === 'new') &&
+      Object.values(domains).every(result => result.p95ms < 2000) };
+}
+
+async function cutover() {
+  assert.ok(['gym', 'welfare'].includes(variant));
+  const domain = variant;
+  const isMedical = domain === 'welfare';
+  const resource = isMedical ? 'appointments' : 'reservations';
+  const key = isMedical ? 'appointment' : 'reservation';
+  const route = '/api/' + domain;
+  const adminRoute = '/api/admin/routes/' + domain;
+  const [token] = await cohort(1);
+  const legacy = db.pool(db.DATABASES.legacy, 1);
+  let migrated = false;
+  const checks = {};
+  try {
+    const fixture = isMedical
+      ? "INSERT INTO welfare_slots (kind,professional,starts_at,ends_at,capacity) VALUES ('MEDICA','Profesional E5',NOW()+interval '1 day',NOW()+interval '1 day 1 hour',1) RETURNING id"
+      : "INSERT INTO gym_slots (area,starts_at,ends_at,capacity) VALUES ('Sala E5',NOW()+interval '1 day',NOW()+interval '1 day 1 hour',1) RETURNING id";
+    const { rows: [slot] } = await legacy.query(fixture);
+    const before = await http(route + '/slots', { token });
+    expect(before, 200);
+    assert.equal(before.target, 'legacy', 'La PoC requiere el dominio inicialmente en el legado');
+    checks.before = { target: before.target, status: before.status };
+    const copy = expect(await http(adminRoute + '/migrate', { token: admin, method: 'POST' }), 200);
+    migrated = true;
+    assert.equal(copy.verification?.ok, true);
+    checks.copy = { verification: copy.verification, ms: copy.ms };
+    const created = await http(route + '/' + resource, { token, body: { slotId: Number(slot.id) }, idempotencyKey: randomUUID() });
+    const booking = expect(created, 201)[key];
+    assert.equal(created.target, 'new');
+    assert.ok(booking?.id);
+    checks.created = { target: created.target, id: booking.id };
+    const rollback = expect(await http(adminRoute + '/rollback', { token: admin, method: 'POST' }), 200);
+    migrated = false;
+    assert.equal(rollback.target, 'legacy');
+    const found = await http(route + '/' + resource + '/mine', { token });
+    const listed = expect(found, 200).items;
+    assert.equal(found.target, 'legacy');
+    assert.ok(listed.some(row => Number(row.id) === Number(booking.id)));
+    checks.rollback = { target: found.target, persisted: true, ms: rollback.ms };
+    const verified = expect(await http(adminRoute + '/verify', { token: admin, method: 'POST' }), 200);
+    assert.equal(verified.ok, true);
+    return { checks, afterRollback: verified, reachedCriterion: true };
+  } finally {
+    await legacy.end();
+    if (migrated) expect(await http(adminRoute + '/rollback', { token: admin, method: 'POST' }), 200);
+  }
+}
+
+const actions = {
+  matricula: enrollment, citas: medical, becas: scholarships, degradacion: degradation, migracion: cutover,
+  'preparar-degradacion': async () => { await usePreset('microservices'); return { routes: 'microservices' }; },
+  'cerrar-degradacion': async () => { await usePreset('restore'); return { routes: 'restauradas' }; },
+};
 assert.ok(Object.hasOwn(actions, scenario));
 const result = await actions[scenario]();
 console.log(JSON.stringify({ scenario, variant, repetition, startedAt, finishedAt: new Date().toISOString(), result }));
