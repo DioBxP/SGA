@@ -17,6 +17,8 @@ $project = 'sga-e5-' + [guid]::NewGuid().ToString('N').Substring(0,10)
 if (-not $ReportDirectory) { $ReportDirectory = Join-Path $PWD $project }
 $resultDir = (New-Item -ItemType Directory -Path $ReportDirectory -Force).FullName
 $isolatedCompose = Join-Path $resultDir 'compose-e5.json'
+$migrationProject = $project + '-migracion'
+$migrationCompose = Join-Path $resultDir 'compose-e5-migracion.json'
 $encoding = [System.Text.UTF8Encoding]::new($false)
 
 function Invoke-Docker([string[]]$Arguments) {
@@ -72,6 +74,20 @@ foreach ($volume in @($config.volumes.Keys)) {
 [System.IO.File]::WriteAllText($isolatedCompose, ($config | ConvertTo-Json -Depth 80), $encoding)
 $composeArgs = @('compose','--project-name',$project,'-f',$isolatedCompose)
 Invoke-Docker -Arguments ($composeArgs + @('config','--quiet'))
+if ($Escenario -in 'Todos','Migracion') {
+    # El corte necesita una semilla propia, sin escrituras de las pruebas de carga.
+    $config.name = $migrationProject
+    $labService.environment.LAB_ENVIRONMENT = $migrationProject
+    foreach ($resources in @($config.networks,$config.volumes)) {
+        foreach ($key in $resources.Keys) {
+            if ($resources[$key].external) { throw 'El laboratorio de migración requiere recursos propios de Docker.' }
+            $resources[$key].name = $migrationProject + '_' + $key
+        }
+    }
+    [System.IO.File]::WriteAllText($migrationCompose, ($config | ConvertTo-Json -Depth 80), $encoding)
+    $migrationArgs = @('compose','--project-name',$migrationProject,'-f',$migrationCompose)
+    Invoke-Docker -Arguments ($migrationArgs + @('config','--quiet'))
+}
 Write-Host "Configuración aislada validada. Proyecto $project."
 if ($SoloPreparar) { return }
 
@@ -96,6 +112,7 @@ function Run-Scenario([string]$Case, [string]$Variant, [int]$Round, [int]$Vus = 
 }
 
 try {
+    if ($Escenario -eq 'Migracion') { $composeArgs = $migrationArgs }
     Invoke-Docker -Arguments ($composeArgs + @('up','--build','--wait','--wait-timeout','300'))
     foreach ($round in 1..3) {
         $architectures = if ($round % 2) { @('monolith','microservices') } else { @('microservices','monolith') }
@@ -110,11 +127,14 @@ try {
         $conditions = if ($round % 2) { @('disponible','degradado') } else { @('degradado','disponible') }
         if ($Escenario -in 'Todos','Becas') {
             foreach ($condition in $conditions) {
-                if ($condition -eq 'degradado') {
-                    Invoke-Docker -Arguments ($composeArgs + @('stop','grades'))
-                    try { Run-Scenario 'becas' $condition $round }
-                    finally { Invoke-Docker -Arguments ($composeArgs + @('up','-d','--no-deps','--wait','--wait-timeout','90','grades')) }
-                } else { Run-Scenario 'becas' $condition $round }
+                Run-Scenario 'preparar-becas' $condition $round
+                try {
+                    if ($condition -eq 'degradado') {
+                        Invoke-Docker -Arguments ($composeArgs + @('stop','grades'))
+                        try { Run-Scenario 'becas' $condition $round }
+                        finally { Invoke-Docker -Arguments ($composeArgs + @('up','-d','--no-deps','--wait','--wait-timeout','90','grades')) }
+                    } else { Run-Scenario 'becas' $condition $round }
+                } finally { Run-Scenario 'cerrar-becas' $condition $round }
             }
         }
         if ($Escenario -in 'Todos','Degradacion') {
@@ -129,7 +149,14 @@ try {
                 }
             } finally { Run-Scenario 'cerrar-degradacion' 'rutas' $round }
         }
-        if ($Escenario -in 'Todos','Migracion') {
+    }
+    if ($Escenario -eq 'Todos') {
+        Invoke-Docker -Arguments ($composeArgs + @('stop'))
+        $composeArgs = $migrationArgs
+        Invoke-Docker -Arguments ($composeArgs + @('up','--no-build','--wait','--wait-timeout','300'))
+    }
+    if ($Escenario -in 'Todos','Migracion') {
+        foreach ($round in 1..3) {
             foreach ($domain in 'gym','welfare') { Run-Scenario 'migracion' $domain $round }
         }
     }
@@ -138,3 +165,4 @@ try {
     try { Invoke-Docker -Arguments ($composeArgs + @('stop')) }
     finally { [Environment]::SetEnvironmentVariable('SGA_E5_SEED_PASSWORD', $previousSeedPassword, 'Process') }
 }
+

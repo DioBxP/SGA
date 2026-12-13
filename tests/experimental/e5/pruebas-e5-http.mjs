@@ -17,11 +17,11 @@ const period = process.env.ACADEMIC_PERIOD || '2027-1';
 assert.ok(password, 'Se requiere la contraseña de la semilla del laboratorio');
 const startedAt = new Date().toISOString();
 
-async function http(path, { token, body, idempotencyKey, base = gateway, method = body ? 'POST' : 'GET' } = {}) {
+async function http(path, { token, body, idempotencyKey, base = gateway, method = body ? 'POST' : 'GET', timeoutMs = 30_000 } = {}) {
   const start = performance.now();
   try {
     const result = await fetch(base + path, {
-      method, signal: AbortSignal.timeout(30_000), body: body ? JSON.stringify(body) : undefined,
+      method, signal: AbortSignal.timeout(timeoutMs), body: body ? JSON.stringify(body) : undefined,
       headers: {
         'content-type': 'application/json',
         ...(token ? { authorization: 'Bearer ' + token } : {}),
@@ -83,12 +83,25 @@ async function enrollment() {
     vus: Number(size), durationS: 45, rampS: 15, engine: 'native', profile: 'load', operation: 'enrollment',
     architecture: variant, resetData: true, label: 'E5 repeticion ' + repetition + ' ' + variant,
   } }), 201);
+  console.error('[E5] Matrícula iniciada:', run.id);
   const deadline = Date.now() + 20 * 60_000;
+  const pollingErrors = [];
+  let consecutiveErrors = 0;
   while (Date.now() < deadline) {
-    await sleep(3000);
-    const status = expect(await http('/lab/tests/' + run.id, { token: admin, base: lab }), 200);
-    if (status.status === 'COMPLETADA') return status;
-    assert.ok(['PREPARANDO', 'EJECUTANDO'].includes(status.status), JSON.stringify({ status: status.status, error: status.error }));
+    await sleep(8000);
+    const response = await http('/lab/tests/' + run.id, { token: admin, base: lab, timeoutMs: 15_000 });
+    if ([0, 429, 502, 503, 504].includes(response.status)) {
+      const entry = { at: new Date().toISOString(), status: response.status, error: response.data?.error };
+      pollingErrors.push(entry);
+      consecutiveErrors++;
+      console.error('[E5] Consulta de avance temporalmente indisponible', run.id, entry.status, entry.error ?? '');
+      if (consecutiveErrors < 10) continue;
+      throw new Error('Falló repetidamente la consulta de avance ' + run.id + ' (HTTP ' + response.status + ').');
+    }
+    consecutiveErrors = 0;
+    const status = expect(response, 200);
+    if (status.status === 'COMPLETADA') return { ...status, pollingErrors };
+    assert.ok(['PREPARANDO', 'EN_COLA', 'EJECUTANDO'].includes(status.status), JSON.stringify({ id: run.id, status: status.status, error: status.error }));
   }
   throw new Error('Se agotó el tiempo de espera de la corrida ' + run.id);
 }
@@ -127,30 +140,27 @@ async function scholarships() {
   assert.ok(['disponible', 'degradado'].includes(variant));
   const g = await fetch('http://grades:3005/health/ready', { signal: AbortSignal.timeout(5000) }).catch(() => null);
   assert.equal(Boolean(g?.ok), variant === 'disponible', 'Disponibilidad de Calificaciones distinta de la planeada');
-  await usePreset('microservices');
+  const tokens = await cohort(50);
+  const pool = db.pool(db.DATABASES.scholarships, 1);
   try {
-    const tokens = await cohort(50);
-    const pool = db.pool(db.DATABASES.scholarships, 1);
-    try {
-      const { rows: [type] } = await pool.query("INSERT INTO scholarship_types (code,name,description,min_average,quota) VALUES ($1,'Beca E5','Sintética',0,50) RETURNING id", [randomUUID()]);
-      const send = token => http('/api/scholarships/applications', { token, body: { typeId: Number(type.id), justification: 'Prueba con datos ficticios' } });
-      const start = performance.now();
-      const pairs = await Promise.all(tokens.map(async (token, i) => {
-        const second = i < 10 ? i*1.5 : i < 30 ? 15 : 18+(i-30)*2;
-        await sleep(Math.max(0, second*1000-(performance.now()-start)));
-        const submitted = await send(token);
-        const duplicate = await send(token);
-        return { plannedSecond: second, submitted: slim(submitted), repeated: slim(duplicate) };
-      }));
-      const { rows } = await pool.query('SELECT status,count(*)::int n,count(DISTINCT student_id)::int distinct_students FROM scholarship_applications WHERE type_id=$1 AND period=$2 GROUP BY status', [type.id, period]);
-      const expected = variant === 'disponible' ? 'ENVIADA' : 'PENDIENTE_VERIFICACION';
-      const attempts = pairs.flatMap(x => [x.submitted, x.repeated]);
-      return { ...stats(attempts), statusesInDatabase: rows, pairs,
-        reachedCriterion: rows.length === 1 && rows[0].status === expected && rows[0].n === 50 && rows[0].distinct_students === 50 &&
-          pairs.every(x => x.submitted.status === 201 && x.repeated.status === 409 && x.repeated.error === 'YA_SOLICITADA' &&
-            x.submitted.target === 'new' && x.repeated.target === 'new') };
-    } finally { await pool.end(); }
-  } finally { await usePreset('restore'); }
+    const { rows: [type] } = await pool.query("INSERT INTO scholarship_types (code,name,description,min_average,quota) VALUES ($1,'Beca E5','Sintética',0,50) RETURNING id", [randomUUID()]);
+    const send = token => http('/api/scholarships/applications', { token, body: { typeId: Number(type.id), justification: 'Prueba con datos ficticios' } });
+    const start = performance.now();
+    const pairs = await Promise.all(tokens.map(async (token, i) => {
+      const second = i < 10 ? i*1.5 : i < 30 ? 15 : 18+(i-30)*2;
+      await sleep(Math.max(0, second*1000-(performance.now()-start)));
+      const submitted = await send(token);
+      const duplicate = await send(token);
+      return { plannedSecond: second, submitted: slim(submitted), repeated: slim(duplicate) };
+    }));
+    const { rows } = await pool.query('SELECT status,count(*)::int n,count(DISTINCT student_id)::int distinct_students FROM scholarship_applications WHERE type_id=$1 AND period=$2 GROUP BY status', [type.id, period]);
+    const expected = variant === 'disponible' ? 'ENVIADA' : 'PENDIENTE_VERIFICACION';
+    const attempts = pairs.flatMap(x => [x.submitted, x.repeated]);
+    return { ...stats(attempts), gradesAvailableBefore: Boolean(g?.ok), statusesInDatabase: rows, pairs,
+      reachedCriterion: rows.length === 1 && rows[0].status === expected && rows[0].n === 50 && rows[0].distinct_students === 50 &&
+        pairs.every(x => x.submitted.status === 201 && x.repeated.status === 409 && x.repeated.error === 'YA_SOLICITADA' &&
+          x.submitted.target === 'new' && x.repeated.target === 'new') };
+  } finally { await pool.end(); }
 }
 
 async function legacyAvailability() {
@@ -237,11 +247,14 @@ async function cutover() {
   }
 }
 
+const prepareRoutes = async () => { await usePreset('microservices'); return { routes: 'microservices' }; };
+const restoreRoutes = async () => { await usePreset('restore'); return { routes: 'restauradas' }; };
 const actions = {
   matricula: enrollment, citas: medical, becas: scholarships, degradacion: degradation, migracion: cutover,
-  'preparar-degradacion': async () => { await usePreset('microservices'); return { routes: 'microservices' }; },
-  'cerrar-degradacion': async () => { await usePreset('restore'); return { routes: 'restauradas' }; },
+  'preparar-becas': prepareRoutes, 'cerrar-becas': restoreRoutes,
+  'preparar-degradacion': prepareRoutes, 'cerrar-degradacion': restoreRoutes,
 };
 assert.ok(Object.hasOwn(actions, scenario));
 const result = await actions[scenario]();
 console.log(JSON.stringify({ scenario, variant, repetition, startedAt, finishedAt: new Date().toISOString(), result }));
+

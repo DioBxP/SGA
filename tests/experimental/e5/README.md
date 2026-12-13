@@ -26,7 +26,7 @@ Desde la raíz del repositorio, con PowerShell 7 y el motor de Docker Desktop ac
 
 El ejecutor solicita en privado la contraseña de la semilla de datos sintéticos. Para ejecución sin interacción, proporcionar ese valor mediante la variable de entorno de proceso `SGA_E5_SEED_PASSWORD`.
 
-El ejecutor genera un proyecto de Docker Compose con nombre y volumen independientes, sin puertos publicados. Construye las imágenes del código extraído y levanta su semilla de datos ficticios. La ejecución registra un JSON por corrida y detiene sus contenedores al terminar.
+El ejecutor genera un proyecto de Docker Compose con nombre y volumen independientes, sin puertos publicados. Construye las imágenes del código extraído y levanta su semilla de datos ficticios. La ejecución registra un JSON por corrida y detiene sus contenedores al terminar. Los cortes usan un volumen independiente con una semilla sin escrituras de las pruebas de carga. En Becas, la preparación de rutas ocurre antes de detener Calificaciones. El ejecutor registra la medición y vuelve a iniciar Calificaciones antes de restaurar las rutas.
 
 | Escenario | Diseño y verificación |
 | --- | --- |
@@ -40,4 +40,4 @@ El ejecutor alterna el orden y programa tres repeticiones por variante, 30 corri
 
 Para dividir el trabajo entre equipos de laboratorio, usar `-Escenario Matricula`, `Citas`, `Degradacion`, `Becas` o `Migracion`. `-SoloPreparar` verifica la configuración de Compose sin arrancar servicios; en esta modalidad no se necesita la contraseña de la semilla.
 
-El motor de Docker Desktop no inició en la sesión de trabajo. La sintaxis, la preparación de Compose y las corridas PoC HTTP se verificaron. Las corridas integrales nuevas y los seis cortes del ejecutor permanecen pendientes.
+Se completaron 30 corridas de carga y seis cortes con reversión en Docker Desktop local. Consultar los [resultados en Docker](../../../docs/evidencia/experimentos-e5/RESULTADOS_DOCKER.md) y el [registro por corrida](../../../docs/evidencia/experimentos-e5/resultados_E5_docker.json).

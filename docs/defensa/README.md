@@ -7,8 +7,8 @@ Las observaciones del profesor piden una defensa con evidencia medible, dos serv
 | E1. Diagnóstico | [Informe integral](Defensa_SGA_2_0.pdf), inventario de módulos, datos e integraciones del legado. |
 | E2. Escenarios de calidad | Informe integral, QS-01 a QS-07. Prioridad, estímulo, respuesta y umbral para cada escenario. |
 | E3. Arquitectura y ADR | Informe integral, tres páginas de arquitectura y decisiones. [ADR de los cuatro patrones E5](ADR_patrones_E5.md) y [registros históricos](../adr/). El equipo confirma autoría individual y fecha de adopción antes de entregar. |
-| E4. Transición | [Arquitectura y diagrama](../arquitectura.md#4-transición-strangler-fig), [plan de migración y reversión](../plan-migracion-y-reversion.md), ensayo existente de Gimnasio y ejecutor para Gimnasio y Bienestar. |
-| E5. Evidencia | [Registro PoC por solicitud](../evidencia/experimentos-e5/resultados_E5_patrones_poc.json), [pruebas de componente](../evidencia/experimentos-e5/resultados_E5_componentes.json) y [mediciones originales](../evidencia/stress-lab/). |
+| E4. Transición | [Arquitectura y diagrama](../arquitectura.md#4-transición-strangler-fig), [plan de migración y reversión](../plan-migracion-y-reversion.md), seis cortes y reversiones comprobados en Gimnasio y Bienestar. |
+| E5. Evidencia | [Resultados en Docker](../evidencia/experimentos-e5/RESULTADOS_DOCKER.md), [Registro PoC por solicitud](../evidencia/experimentos-e5/resultados_E5_patrones_poc.json), [pruebas de componente](../evidencia/experimentos-e5/resultados_E5_componentes.json) y [mediciones originales](../evidencia/stress-lab/). |
 | E6. Defensa | Última página del informe. Guion de 10 minutos con demostración, evidencias y preguntas. |
 
 ## Qué se ejecutó
@@ -16,7 +16,7 @@ Las observaciones del profesor piden una defensa con evidencia medible, dos serv
 - La aplicación completa ya tiene mediciones archivadas de Matrículas a 500 y 1.000 usuarios, y una migración real de Gimnasio. A 1.000, el servicio nuevo registró cero sobrecupos y un p95 de 4,82 s frente a 3,59 s del monolito.
 - Se ejecutaron 18 pruebas de componente con los controladores y los esquemas originales, sobre PostgreSQL embebido. Las pruebas con un único cupo documentan integridad en esa configuración serial. Becas conservó 150 postulaciones en estado pendiente ante un fallo de Calificaciones simulado.
 - La PoC produjo 24 corridas de HTTP local con tres pares por patrón. Circuit breaker y limitador de concurrencia usan el código del repositorio. La fachada de dos rutas, el legado simulado y el contador por ventana pertenecen a la PoC. Los porcentajes y latencias corresponden a ese laboratorio. Para E5-P03 se descarta el reparto fijo 2 + 2 bajo el perfil ensayado, porque Citas registró más 503 de los permitidos aunque Becas mejoró.
-- El [ejecutor integral](../../tests/experimental/e5/README.md) prepara los tres escenarios seleccionados por el equipo: pico de Matrículas, citas con cupo escaso y degradación del legado. Becas se conserva como prueba extra de envío sin documentos. La ejecución integral nueva requiere el motor de Docker. Los cortes de Bienestar y las repeticiones integrales se registrarán cuando se ejecute el laboratorio.
+- El [ejecutor integral](../../tests/experimental/e5/README.md) completó 30 corridas de carga y seis cortes en Docker. Las seis corridas de Matrículas a 1.000 usuarios superaron 2 s. Citas nuevas cumplieron el criterio de cupo en las tres repeticiones, y las consultas nuevas mantuvieron respuestas válidas con el legado detenido. Becas con Calificaciones detenido cumplió el criterio completo en una de tres corridas. Los [resultados en Docker](../evidencia/experimentos-e5/RESULTADOS_DOCKER.md) actualizan el estado de ejecución consignado en el informe original.
 
 ## Demostración y reparto
 

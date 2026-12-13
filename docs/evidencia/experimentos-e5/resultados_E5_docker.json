@@ -1,0 +1,991 @@
+{
+  "applicationRevision": "d4472d8ad54116d9f031d659c059ce4dd6c0e71b",
+  "environment": "Docker Desktop local; synthetic fixture data",
+  "timezone": "America/Guayaquil",
+  "count": 36,
+  "experiments": [
+    {
+      "file": "becas-degradado-1-0.json",
+      "scenario": "becas",
+      "variant": "degradado",
+      "repetition": 1,
+      "startedAt": "2026-12-13T04:12:41.925Z",
+      "finishedAt": "2026-12-13T04:15:30.167Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "00ad40aac0e137ced4697a1c786f490c37e58a43b1a934088c28dda043bd02de",
+      "requests": 100,
+      "p95ms": 30002.514492000002,
+      "byStatus": {
+        "0": 60,
+        "201": 33,
+        "409": 7
+      },
+      "httpErrors": 60,
+      "reachedCriterion": false,
+      "persistedByStatus": [
+        {
+          "status": "PENDIENTE_VERIFICACION",
+          "records": 34,
+          "distinctStudents": 34
+        }
+      ]
+    },
+    {
+      "file": "becas-degradado-2-0.json",
+      "scenario": "becas",
+      "variant": "degradado",
+      "repetition": 2,
+      "startedAt": "2026-12-13T16:33:20.893Z",
+      "finishedAt": "2026-12-13T16:34:48.480Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "800cadb4578f9342982fcd562992b4b64e5a885d34651f96e5b1dfbf54f78f3e",
+      "requests": 100,
+      "p95ms": 15326.286786000004,
+      "byStatus": {
+        "201": 50,
+        "409": 50
+      },
+      "httpErrors": 0,
+      "reachedCriterion": true,
+      "persistedByStatus": [
+        {
+          "status": "PENDIENTE_VERIFICACION",
+          "records": 50,
+          "distinctStudents": 50
+        }
+      ]
+    },
+    {
+      "file": "becas-degradado-3-0.json",
+      "scenario": "becas",
+      "variant": "degradado",
+      "repetition": 3,
+      "startedAt": "2026-12-13T16:35:05.129Z",
+      "finishedAt": "2026-12-13T16:37:05.120Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "7b7bf4a63de8678ad5eb1727d0153d5649d161893547e1910c5aa86bd009a556",
+      "requests": 100,
+      "p95ms": 30001.748789000005,
+      "byStatus": {
+        "0": 50,
+        "201": 30,
+        "409": 20
+      },
+      "httpErrors": 50,
+      "reachedCriterion": false,
+      "persistedByStatus": [
+        {
+          "status": "PENDIENTE_VERIFICACION",
+          "records": 50,
+          "distinctStudents": 50
+        }
+      ]
+    },
+    {
+      "file": "becas-disponible-1-0.json",
+      "scenario": "becas",
+      "variant": "disponible",
+      "repetition": 1,
+      "startedAt": "2026-12-13T04:11:15.222Z",
+      "finishedAt": "2026-12-13T04:12:40.210Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "0ce20458b192741e02800322af48d18b3e3a4c24bc077abad72a6dc12c62cb0d",
+      "requests": 100,
+      "p95ms": 1051.5700890000007,
+      "byStatus": {
+        "201": 50,
+        "409": 50
+      },
+      "httpErrors": 0,
+      "reachedCriterion": true,
+      "persistedByStatus": [
+        {
+          "status": "ENVIADA",
+          "records": 50,
+          "distinctStudents": 50
+        }
+      ]
+    },
+    {
+      "file": "becas-disponible-2-0.json",
+      "scenario": "becas",
+      "variant": "disponible",
+      "repetition": 2,
+      "startedAt": "2026-12-13T15:50:22.257Z",
+      "finishedAt": "2026-12-13T15:51:47.317Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "d588d2c27ed51babcce631b68ab3245f44b9414272a5d26279ce1fc740644016",
+      "requests": 100,
+      "p95ms": 686.5234330000021,
+      "byStatus": {
+        "201": 50,
+        "409": 50
+      },
+      "httpErrors": 0,
+      "reachedCriterion": true,
+      "persistedByStatus": [
+        {
+          "status": "ENVIADA",
+          "records": 50,
+          "distinctStudents": 50
+        }
+      ]
+    },
+    {
+      "file": "becas-disponible-3-0.json",
+      "scenario": "becas",
+      "variant": "disponible",
+      "repetition": 3,
+      "startedAt": "2026-12-13T16:07:31.102Z",
+      "finishedAt": "2026-12-13T16:08:56.424Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "b52639a75b008a0aba179afe764dc490b645ce53f6debef7619b88da27468b46",
+      "requests": 100,
+      "p95ms": 474.24386100000265,
+      "byStatus": {
+        "201": 50,
+        "409": 50
+      },
+      "httpErrors": 0,
+      "reachedCriterion": true,
+      "persistedByStatus": [
+        {
+          "status": "ENVIADA",
+          "records": 50,
+          "distinctStudents": 50
+        }
+      ]
+    },
+    {
+      "file": "citas-microservices-1-0.json",
+      "scenario": "citas",
+      "variant": "microservices",
+      "repetition": 1,
+      "startedAt": "2026-12-13T04:10:04.041Z",
+      "finishedAt": "2026-12-13T04:11:14.662Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "160f2ef8c114f10549f70ffd942cc6eba937aa5740a6726f8a3070d1e2e08e04",
+      "requests": 100,
+      "p95ms": 316.85485300000073,
+      "byStatus": {
+        "201": 20,
+        "409": 80
+      },
+      "httpErrors": 0,
+      "reachedCriterion": true,
+      "persisted": 20,
+      "overbookedSlots": 0,
+      "wrongTarget": 0
+    },
+    {
+      "file": "citas-microservices-2-0.json",
+      "scenario": "citas",
+      "variant": "microservices",
+      "repetition": 2,
+      "startedAt": "2026-12-13T15:11:59.589Z",
+      "finishedAt": "2026-12-13T15:13:11.761Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "682340c3183385ea191f20d67d6c81dc54dcdd3fd403076424bbed1f54c6b5e9",
+      "requests": 100,
+      "p95ms": 440.5744990000021,
+      "byStatus": {
+        "201": 20,
+        "409": 80
+      },
+      "httpErrors": 0,
+      "reachedCriterion": true,
+      "persisted": 20,
+      "overbookedSlots": 0,
+      "wrongTarget": 0
+    },
+    {
+      "file": "citas-microservices-3-0.json",
+      "scenario": "citas",
+      "variant": "microservices",
+      "repetition": 3,
+      "startedAt": "2026-12-13T16:06:19.458Z",
+      "finishedAt": "2026-12-13T16:07:30.689Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "3a548ec71563a8074a36c3ec7645e864499b276b146fed10850df4b9064850d2",
+      "requests": 100,
+      "p95ms": 265.6499100000001,
+      "byStatus": {
+        "201": 20,
+        "409": 80
+      },
+      "httpErrors": 0,
+      "reachedCriterion": true,
+      "persisted": 20,
+      "overbookedSlots": 0,
+      "wrongTarget": 0
+    },
+    {
+      "file": "citas-monolith-1-0.json",
+      "scenario": "citas",
+      "variant": "monolith",
+      "repetition": 1,
+      "startedAt": "2026-12-13T04:08:54.310Z",
+      "finishedAt": "2026-12-13T04:10:03.520Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "0d456615e22c809c1d93544882c53624897f2bc6815054cac3cf4ff520e524a9",
+      "requests": 100,
+      "p95ms": 270.8490810000003,
+      "byStatus": {
+        "201": 89,
+        "409": 11
+      },
+      "httpErrors": 0,
+      "reachedCriterion": false,
+      "persisted": 89,
+      "overbookedSlots": 19,
+      "wrongTarget": 0
+    },
+    {
+      "file": "citas-monolith-2-0.json",
+      "scenario": "citas",
+      "variant": "monolith",
+      "repetition": 2,
+      "startedAt": "2026-12-13T15:13:12.175Z",
+      "finishedAt": "2026-12-13T15:14:21.125Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "63bf6bd204e737d5a1fa77859c8db1b882cc0e69b6ceae2163100a4c9f15b52c",
+      "requests": 100,
+      "p95ms": 181.9366880000016,
+      "byStatus": {
+        "201": 83,
+        "409": 17
+      },
+      "httpErrors": 0,
+      "reachedCriterion": false,
+      "persisted": 83,
+      "overbookedSlots": 19,
+      "wrongTarget": 0
+    },
+    {
+      "file": "citas-monolith-3-0.json",
+      "scenario": "citas",
+      "variant": "monolith",
+      "repetition": 3,
+      "startedAt": "2026-12-13T16:05:09.268Z",
+      "finishedAt": "2026-12-13T16:06:18.998Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "a02e931a0318f84c8cf7ed381bd34412d152af8cd6c69be982b00a7d79444409",
+      "requests": 100,
+      "p95ms": 150.90337600000203,
+      "byStatus": {
+        "201": 90,
+        "409": 10
+      },
+      "httpErrors": 0,
+      "reachedCriterion": false,
+      "persisted": 90,
+      "overbookedSlots": 20,
+      "wrongTarget": 0
+    },
+    {
+      "file": "degradacion-degradado-1-0.json",
+      "scenario": "degradacion",
+      "variant": "degradado",
+      "repetition": 1,
+      "startedAt": "2026-12-13T04:17:03.106Z",
+      "finishedAt": "2026-12-13T04:18:23.777Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "ce9d1287dea110cd9c6572256ecfa91f8c599b14d843017a1b41fca0e6de16c4",
+      "requests": 230,
+      "p95ms": 481.51854900000035,
+      "byStatus": {
+        "200": 230
+      },
+      "httpErrors": 0,
+      "reachedCriterion": true,
+      "legacyBefore": false,
+      "legacyAfter": false,
+      "domains": {
+        "enrollment": {
+          "requests": 115,
+          "p95ms": 191.571302999997,
+          "byStatus": {
+            "200": 115
+          }
+        },
+        "welfare": {
+          "requests": 115,
+          "p95ms": 661.5931490000039,
+          "byStatus": {
+            "200": 115
+          }
+        }
+      }
+    },
+    {
+      "file": "degradacion-degradado-2-0.json",
+      "scenario": "degradacion",
+      "variant": "degradado",
+      "repetition": 2,
+      "startedAt": "2026-12-13T15:51:54.915Z",
+      "finishedAt": "2026-12-13T15:53:06.398Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "e25936fe9acc0c925384d919533c6ddfb529907d5c02de5003622ea8fb0ce8fd",
+      "requests": 230,
+      "p95ms": 592.183009999997,
+      "byStatus": {
+        "200": 230
+      },
+      "httpErrors": 0,
+      "reachedCriterion": true,
+      "legacyBefore": false,
+      "legacyAfter": false,
+      "domains": {
+        "enrollment": {
+          "requests": 115,
+          "p95ms": 173.37711499999932,
+          "byStatus": {
+            "200": 115
+          }
+        },
+        "welfare": {
+          "requests": 115,
+          "p95ms": 693.7796110000018,
+          "byStatus": {
+            "200": 115
+          }
+        }
+      }
+    },
+    {
+      "file": "degradacion-degradado-3-0.json",
+      "scenario": "degradacion",
+      "variant": "degradado",
+      "repetition": 3,
+      "startedAt": "2026-12-13T16:13:22.286Z",
+      "finishedAt": "2026-12-13T16:14:44.370Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "17bb1e283e08d7753a270c674c493f05768f8898013a59eafc0b8b19c72b2c99",
+      "requests": 230,
+      "p95ms": 495.2863819999984,
+      "byStatus": {
+        "200": 230
+      },
+      "httpErrors": 0,
+      "reachedCriterion": true,
+      "legacyBefore": false,
+      "legacyAfter": false,
+      "domains": {
+        "enrollment": {
+          "requests": 115,
+          "p95ms": 221.03996200000256,
+          "byStatus": {
+            "200": 115
+          }
+        },
+        "welfare": {
+          "requests": 115,
+          "p95ms": 682.627790999999,
+          "byStatus": {
+            "200": 115
+          }
+        }
+      }
+    },
+    {
+      "file": "degradacion-disponible-1-0.json",
+      "scenario": "degradacion",
+      "variant": "disponible",
+      "repetition": 1,
+      "startedAt": "2026-12-13T04:15:45.373Z",
+      "finishedAt": "2026-12-13T04:16:58.717Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "418bf2b657954d71e81882374d50b178024b8b1fc4a25e2fd7cc467cbe7511cd",
+      "requests": 230,
+      "p95ms": 524.768881,
+      "byStatus": {
+        "200": 230
+      },
+      "httpErrors": 0,
+      "reachedCriterion": true,
+      "legacyBefore": true,
+      "legacyAfter": true,
+      "domains": {
+        "enrollment": {
+          "requests": 115,
+          "p95ms": 231.28233199999886,
+          "byStatus": {
+            "200": 115
+          }
+        },
+        "welfare": {
+          "requests": 115,
+          "p95ms": 550.3303110000015,
+          "byStatus": {
+            "200": 115
+          }
+        }
+      }
+    },
+    {
+      "file": "degradacion-disponible-2-0.json",
+      "scenario": "degradacion",
+      "variant": "disponible",
+      "repetition": 2,
+      "startedAt": "2026-12-13T15:53:17.963Z",
+      "finishedAt": "2026-12-13T15:54:31.057Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "72e5e66f3fd806d617b4c1056d0442c815c3e7d9665baab76585402a0959f093",
+      "requests": 230,
+      "p95ms": 333.3073590000022,
+      "byStatus": {
+        "200": 230
+      },
+      "httpErrors": 0,
+      "reachedCriterion": true,
+      "legacyBefore": true,
+      "legacyAfter": true,
+      "domains": {
+        "enrollment": {
+          "requests": 115,
+          "p95ms": 186.4601700000021,
+          "byStatus": {
+            "200": 115
+          }
+        },
+        "welfare": {
+          "requests": 115,
+          "p95ms": 415.65980299999865,
+          "byStatus": {
+            "200": 115
+          }
+        }
+      }
+    },
+    {
+      "file": "degradacion-disponible-3-0.json",
+      "scenario": "degradacion",
+      "variant": "disponible",
+      "repetition": 3,
+      "startedAt": "2026-12-13T16:12:05.257Z",
+      "finishedAt": "2026-12-13T16:13:18.076Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "dd4ee2998f235341687403c1122534ad551f6407fbd1faa8562c023803be60f7",
+      "requests": 230,
+      "p95ms": 464.79870200000005,
+      "byStatus": {
+        "200": 230
+      },
+      "httpErrors": 0,
+      "reachedCriterion": true,
+      "legacyBefore": true,
+      "legacyAfter": true,
+      "domains": {
+        "enrollment": {
+          "requests": 115,
+          "p95ms": 152.15778999999748,
+          "byStatus": {
+            "200": 115
+          }
+        },
+        "welfare": {
+          "requests": 115,
+          "p95ms": 670.7628059999988,
+          "byStatus": {
+            "200": 115
+          }
+        }
+      }
+    },
+    {
+      "file": "matricula-microservices-1-1000.json",
+      "scenario": "matricula",
+      "variant": "microservices",
+      "repetition": 1,
+      "startedAt": "2026-12-13T04:04:44.252Z",
+      "finishedAt": "2026-12-13T04:08:53.585Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "4d8c7f378025dae6a58820d8127505603811050065d3b61c3497d48bd200dac6",
+      "users": 1000,
+      "rampS": 15,
+      "durationS": 45,
+      "engine": "native",
+      "status": "COMPLETADA",
+      "requests": 11672,
+      "p95ms": 8791.4,
+      "errorRatePercent": 2.2,
+      "confirmed": 1651,
+      "duplicates": 0,
+      "overbookedSections": 0,
+      "counterMismatches": 0,
+      "reachedCriterion": false
+    },
+    {
+      "file": "matricula-microservices-1-500.json",
+      "scenario": "matricula",
+      "variant": "microservices",
+      "repetition": 1,
+      "startedAt": "2026-12-13T03:59:37.529Z",
+      "finishedAt": "2026-12-13T04:02:10.629Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "4da8d1609205bfc957c3384a811516da95b46e0bc1e5b4dc470d6b455fb5f72f",
+      "users": 500,
+      "rampS": 15,
+      "durationS": 45,
+      "engine": "native",
+      "status": "COMPLETADA",
+      "requests": 13940,
+      "p95ms": 1841.3,
+      "errorRatePercent": 0,
+      "confirmed": 860,
+      "duplicates": 0,
+      "overbookedSections": 0,
+      "counterMismatches": 0,
+      "reachedCriterion": true
+    },
+    {
+      "file": "matricula-microservices-2-1000.json",
+      "scenario": "matricula",
+      "variant": "microservices",
+      "repetition": 2,
+      "startedAt": "2026-12-13T15:05:16.387Z",
+      "finishedAt": "2026-12-13T15:09:25.418Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "fa13aeb4b000ecd57e6d456046f79ebe7164f11914121ec4affcff919c604ef9",
+      "users": 1000,
+      "rampS": 15,
+      "durationS": 45,
+      "engine": "native",
+      "status": "COMPLETADA",
+      "requests": 13447,
+      "p95ms": 7405.5,
+      "errorRatePercent": 1.8,
+      "confirmed": 1670,
+      "duplicates": 0,
+      "overbookedSections": 0,
+      "counterMismatches": 0,
+      "reachedCriterion": false
+    },
+    {
+      "file": "matricula-microservices-2-500.json",
+      "scenario": "matricula",
+      "variant": "microservices",
+      "repetition": 2,
+      "startedAt": "2026-12-13T04:27:19.374Z",
+      "finishedAt": "2026-12-13T04:29:52.380Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "41fc6eabbc8974eb833b0a0f8dc91c031a4e2835e0aa9fa401c774c4e8833023",
+      "users": 500,
+      "rampS": 15,
+      "durationS": 45,
+      "engine": "native",
+      "status": "COMPLETADA",
+      "requests": 14301,
+      "p95ms": 2565,
+      "errorRatePercent": 0,
+      "confirmed": 854,
+      "duplicates": 0,
+      "overbookedSections": 0,
+      "counterMismatches": 0,
+      "reachedCriterion": false
+    },
+    {
+      "file": "matricula-microservices-3-1000.json",
+      "scenario": "matricula",
+      "variant": "microservices",
+      "repetition": 3,
+      "startedAt": "2026-12-13T16:01:15.792Z",
+      "finishedAt": "2026-12-13T16:05:08.639Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "61935df601ad8066258181f820643a77d72a3201ab4af58bfa35ce37a408d345",
+      "users": 1000,
+      "rampS": 15,
+      "durationS": 45,
+      "engine": "native",
+      "status": "COMPLETADA",
+      "requests": 16771,
+      "p95ms": 5130.3,
+      "errorRatePercent": 1.2,
+      "confirmed": 1668,
+      "duplicates": 0,
+      "overbookedSections": 0,
+      "counterMismatches": 0,
+      "reachedCriterion": false
+    },
+    {
+      "file": "matricula-microservices-3-500.json",
+      "scenario": "matricula",
+      "variant": "microservices",
+      "repetition": 3,
+      "startedAt": "2026-12-13T15:56:17.473Z",
+      "finishedAt": "2026-12-13T15:58:42.160Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "eac0e7bac618991f9d6455a1341247c27981fb516f4c5c11a59ceab7bad910c3",
+      "users": 500,
+      "rampS": 15,
+      "durationS": 45,
+      "engine": "native",
+      "status": "COMPLETADA",
+      "requests": 15530,
+      "p95ms": 1474.9,
+      "errorRatePercent": 0,
+      "confirmed": 863,
+      "duplicates": 0,
+      "overbookedSections": 0,
+      "counterMismatches": 0,
+      "reachedCriterion": true
+    },
+    {
+      "file": "matricula-monolith-1-1000.json",
+      "scenario": "matricula",
+      "variant": "monolith",
+      "repetition": 1,
+      "startedAt": "2026-12-13T04:02:11.026Z",
+      "finishedAt": "2026-12-13T04:04:43.706Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "91e0466fcbed1700ecec019aca80fc05edad33bf70c4812c311967aa38c4644e",
+      "users": 1000,
+      "rampS": 15,
+      "durationS": 45,
+      "engine": "native",
+      "status": "COMPLETADA",
+      "requests": 16206,
+      "p95ms": 5434.4,
+      "errorRatePercent": 0.7,
+      "confirmed": 1647,
+      "duplicates": 0,
+      "overbookedSections": 0,
+      "oversoldSeats": 0,
+      "reachedCriterion": false
+    },
+    {
+      "file": "matricula-monolith-1-500.json",
+      "scenario": "matricula",
+      "variant": "monolith",
+      "repetition": 1,
+      "startedAt": "2026-12-13T03:57:43.959Z",
+      "finishedAt": "2026-12-13T03:59:37.003Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "e37e1b2623f4cb9cf93ccedd12cd448c83bf9bf7788c4b7d7fbf532c605ab6be",
+      "users": 500,
+      "rampS": 15,
+      "durationS": 45,
+      "engine": "native",
+      "status": "COMPLETADA",
+      "requests": 13535,
+      "p95ms": 2234,
+      "errorRatePercent": 0,
+      "confirmed": 842,
+      "duplicates": 0,
+      "overbookedSections": 0,
+      "oversoldSeats": 0,
+      "reachedCriterion": false
+    },
+    {
+      "file": "matricula-monolith-2-1000.json",
+      "scenario": "matricula",
+      "variant": "monolith",
+      "repetition": 2,
+      "startedAt": "2026-12-13T15:09:26.030Z",
+      "finishedAt": "2026-12-13T15:11:59.171Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "3e82dcc276b3fcf8116b5dee6a5ce18c3014b8c84af2e3e2503e173d9b276f34",
+      "users": 1000,
+      "rampS": 15,
+      "durationS": 45,
+      "engine": "native",
+      "status": "COMPLETADA",
+      "requests": 15480,
+      "p95ms": 5127.8,
+      "errorRatePercent": 0.5,
+      "confirmed": 1689,
+      "duplicates": 0,
+      "overbookedSections": 0,
+      "oversoldSeats": 0,
+      "reachedCriterion": false
+    },
+    {
+      "file": "matricula-monolith-2-500.json",
+      "scenario": "matricula",
+      "variant": "monolith",
+      "repetition": 2,
+      "startedAt": "2026-12-13T04:29:52.759Z",
+      "finishedAt": "2026-12-13T04:31:37.302Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "be1d152a14b7e1294cc215e4f7a33e5745ff10892a0e5f786191323798410742",
+      "users": 500,
+      "rampS": 15,
+      "durationS": 45,
+      "engine": "native",
+      "status": "COMPLETADA",
+      "requests": 23048,
+      "p95ms": 688.2,
+      "errorRatePercent": 0,
+      "confirmed": 874,
+      "duplicates": 0,
+      "overbookedSections": 0,
+      "oversoldSeats": 0,
+      "reachedCriterion": true
+    },
+    {
+      "file": "matricula-monolith-3-1000.json",
+      "scenario": "matricula",
+      "variant": "monolith",
+      "repetition": 3,
+      "startedAt": "2026-12-13T15:58:42.563Z",
+      "finishedAt": "2026-12-13T16:01:15.400Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "db7093a75ecfe117c4fe739a190f989fe01814dfb9a56399a487982616d80b95",
+      "users": 1000,
+      "rampS": 15,
+      "durationS": 45,
+      "engine": "native",
+      "status": "COMPLETADA",
+      "requests": 17691,
+      "p95ms": 4909.1,
+      "errorRatePercent": 0.9,
+      "confirmed": 1666,
+      "duplicates": 0,
+      "overbookedSections": 0,
+      "oversoldSeats": 0,
+      "reachedCriterion": false
+    },
+    {
+      "file": "matricula-monolith-3-500.json",
+      "scenario": "matricula",
+      "variant": "monolith",
+      "repetition": 3,
+      "startedAt": "2026-12-13T15:54:32.165Z",
+      "finishedAt": "2026-12-13T15:56:17.036Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "6d6d7d75bc1bd87aacb772500ae474f3f81d12689d733c65182087d13a67ae58",
+      "users": 500,
+      "rampS": 15,
+      "durationS": 45,
+      "engine": "native",
+      "status": "COMPLETADA",
+      "requests": 15840,
+      "p95ms": 1598.6,
+      "errorRatePercent": 0,
+      "confirmed": 852,
+      "duplicates": 0,
+      "overbookedSections": 0,
+      "oversoldSeats": 0,
+      "reachedCriterion": true
+    },
+    {
+      "file": "migracion-gym-1-0.json",
+      "scenario": "migracion",
+      "variant": "gym",
+      "repetition": 1,
+      "startedAt": "2026-12-13T04:18:36.165Z",
+      "finishedAt": "2026-12-13T04:18:40.322Z",
+      "environment": "sga-e5-08a98761a9",
+      "sha256": "80dc73c76b63e26382bdc522bbad5b22203d6c1e77de6ef4963103e416335578",
+      "reachedCriterion": true,
+      "preCutRoute": "legacy",
+      "copyMs": 3197,
+      "copyVerification": [
+        {
+          "table": "gym_slots",
+          "legacy": 421,
+          "nuevo": 421,
+          "countsMatch": true,
+          "checksumMatch": true
+        },
+        {
+          "table": "gym_reservations",
+          "legacy": 200,
+          "nuevo": 200,
+          "countsMatch": true,
+          "checksumMatch": true
+        }
+      ],
+      "rollbackMs": 94,
+      "restoredRoute": "legacy",
+      "bookingPersisted": true,
+      "afterRollback": true
+    },
+    {
+      "file": "migracion-gym-2-0.json",
+      "scenario": "migracion",
+      "variant": "gym",
+      "repetition": 2,
+      "startedAt": "2026-12-13T16:21:11.167Z",
+      "finishedAt": "2026-12-13T16:21:14.919Z",
+      "environment": "sga-e5-08a98761a9-migracion",
+      "sha256": "5b8463cc9335014c637ebcaeb6ba7a18a4ec8a930c71343da10849e4d210e923",
+      "reachedCriterion": true,
+      "preCutRoute": "legacy",
+      "copyMs": 3128,
+      "copyVerification": [
+        {
+          "table": "gym_slots",
+          "legacy": 421,
+          "nuevo": 421,
+          "countsMatch": true,
+          "checksumMatch": true
+        },
+        {
+          "table": "gym_reservations",
+          "legacy": 200,
+          "nuevo": 200,
+          "countsMatch": true,
+          "checksumMatch": true
+        }
+      ],
+      "rollbackMs": 81,
+      "restoredRoute": "legacy",
+      "bookingPersisted": true,
+      "afterRollback": true
+    },
+    {
+      "file": "migracion-gym-3-0.json",
+      "scenario": "migracion",
+      "variant": "gym",
+      "repetition": 3,
+      "startedAt": "2026-12-13T16:21:19.851Z",
+      "finishedAt": "2026-12-13T16:21:23.603Z",
+      "environment": "sga-e5-08a98761a9-migracion",
+      "sha256": "98790366fe2db0a4035b85466bb889bfdd3f97c5fd9df8b1561172cef46517de",
+      "reachedCriterion": true,
+      "preCutRoute": "legacy",
+      "copyMs": 3127,
+      "copyVerification": [
+        {
+          "table": "gym_slots",
+          "legacy": 422,
+          "nuevo": 422,
+          "countsMatch": true,
+          "checksumMatch": true
+        },
+        {
+          "table": "gym_reservations",
+          "legacy": 201,
+          "nuevo": 201,
+          "countsMatch": true,
+          "checksumMatch": true
+        }
+      ],
+      "rollbackMs": 74,
+      "restoredRoute": "legacy",
+      "bookingPersisted": true,
+      "afterRollback": true
+    },
+    {
+      "file": "migracion-welfare-1-0.json",
+      "scenario": "migracion",
+      "variant": "welfare",
+      "repetition": 1,
+      "startedAt": "2026-12-13T16:21:06.637Z",
+      "finishedAt": "2026-12-13T16:21:10.748Z",
+      "environment": "sga-e5-08a98761a9-migracion",
+      "sha256": "69b91b60975df43719400ddf8e7e2fb693a4886bf0e3d0e34c4a8e881b38676d",
+      "reachedCriterion": true,
+      "preCutRoute": "legacy",
+      "copyMs": 3203,
+      "copyVerification": [
+        {
+          "table": "welfare_slots",
+          "legacy": 481,
+          "nuevo": 481,
+          "countsMatch": true,
+          "checksumMatch": true
+        },
+        {
+          "table": "appointments",
+          "legacy": 168,
+          "nuevo": 168,
+          "countsMatch": true,
+          "checksumMatch": true
+        },
+        {
+          "table": "clinical_notes",
+          "legacy": 0,
+          "nuevo": 0,
+          "countsMatch": true,
+          "checksumMatch": true
+        }
+      ],
+      "rollbackMs": 92,
+      "restoredRoute": "legacy",
+      "bookingPersisted": true,
+      "afterRollback": true
+    },
+    {
+      "file": "migracion-welfare-2-0.json",
+      "scenario": "migracion",
+      "variant": "welfare",
+      "repetition": 2,
+      "startedAt": "2026-12-13T16:21:15.384Z",
+      "finishedAt": "2026-12-13T16:21:19.367Z",
+      "environment": "sga-e5-08a98761a9-migracion",
+      "sha256": "f6a0541e95e9b258c657a6f62b54c9b9d7509bdba5a8aa8f4c620ba28f8b7ce0",
+      "reachedCriterion": true,
+      "preCutRoute": "legacy",
+      "copyMs": 3144,
+      "copyVerification": [
+        {
+          "table": "welfare_slots",
+          "legacy": 482,
+          "nuevo": 482,
+          "countsMatch": true,
+          "checksumMatch": true
+        },
+        {
+          "table": "appointments",
+          "legacy": 169,
+          "nuevo": 169,
+          "countsMatch": true,
+          "checksumMatch": true
+        },
+        {
+          "table": "clinical_notes",
+          "legacy": 0,
+          "nuevo": 0,
+          "countsMatch": true,
+          "checksumMatch": true
+        }
+      ],
+      "rollbackMs": 86,
+      "restoredRoute": "legacy",
+      "bookingPersisted": true,
+      "afterRollback": true
+    },
+    {
+      "file": "migracion-welfare-3-0.json",
+      "scenario": "migracion",
+      "variant": "welfare",
+      "repetition": 3,
+      "startedAt": "2026-12-13T16:21:24.014Z",
+      "finishedAt": "2026-12-13T16:21:27.734Z",
+      "environment": "sga-e5-08a98761a9-migracion",
+      "sha256": "8309ce9e3e87cd674b49f528a13073c314c3655c36a8a67eefe53ec20454620e",
+      "reachedCriterion": true,
+      "preCutRoute": "legacy",
+      "copyMs": 3145,
+      "copyVerification": [
+        {
+          "table": "welfare_slots",
+          "legacy": 483,
+          "nuevo": 483,
+          "countsMatch": true,
+          "checksumMatch": true
+        },
+        {
+          "table": "appointments",
+          "legacy": 170,
+          "nuevo": 170,
+          "countsMatch": true,
+          "checksumMatch": true
+        },
+        {
+          "table": "clinical_notes",
+          "legacy": 0,
+          "nuevo": 0,
+          "countsMatch": true,
+          "checksumMatch": true
+        }
+      ],
+      "rollbackMs": 78,
+      "restoredRoute": "legacy",
+      "bookingPersisted": true,
+      "afterRollback": true
+    }
+  ]
+}
