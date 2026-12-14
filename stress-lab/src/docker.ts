@@ -64,7 +64,10 @@ export async function chaos(target: string, action: ChaosAction, opts: { cpus?: 
     const net = Object.keys(info.data?.NetworkSettings?.Networks ?? {})[0] || process.env.DOCKER_NETWORK || 'sga_backend';
     r = action === 'isolate'
       ? await call('POST', `/networks/${encodeURIComponent(net)}/disconnect`, { Container: t.name, Force: true })
-      : await call('POST', `/networks/${encodeURIComponent(net)}/connect`, { Container: t.name });
+      : await call('POST', `/networks/${encodeURIComponent(net)}/connect`, {
+          Container: t.name,
+          EndpointConfig: { Aliases: t.service ? [t.service] : [] },
+        });
   }
   if (r.status >= 400) throw Object.assign(new Error(`Docker respondió ${r.status}: ${JSON.stringify(r.data)}`), { status: 502 });
   return { target: t.name, action, ok: true };

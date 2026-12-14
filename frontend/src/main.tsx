@@ -10,6 +10,7 @@ import Login from '@/pages/Login';
 import { StudentDashboard, EnrollmentPage, GradesPage, ScholarshipsPage, AppointmentsPage, GymPage, NotificationsPage, SessionsPage } from '@/pages/Student';
 import { TeacherPage, EnrollmentStatusPage, StudentsAdminPage, SectionsAdminPage, PromotionAdminPage, ScholarshipReviewPage, WelfareAgendaPage } from '@/pages/Staff';
 import AccountsPage from '@/pages/Accounts';
+import ImplementationPage from '@/pages/Implementation';
 import { ArchitecturePage, MigrationPage, StressLabPage, MonitoringPage, FaultsPage, EventsPage, SecurityPage } from '@/pages/Infra';
 import { GuidedMigrationPage, EnrollmentLabPage, LabResultsPage } from '@/pages/GuidedInfrastructure';
 
@@ -65,6 +66,7 @@ function pagesFor(role: SessionUser['role'] | undefined) {
           <Route path="fallos" element={<FaultsPage />} />
         </>
       )}
+      <Route path="implementacion" element={<ImplementationPage />} />
       <Route path="eventos" element={<EventsPage />} />
       <Route path="seguridad" element={<SecurityPage />} />
     </>

@@ -58,7 +58,7 @@ export interface Point {
   rateLimited: number | null;
   status4xx: number | null;
   dbConnections: number | null;
-  services: Record<string, { cpuPct: number | null; rssMb: number | null; inflight: number | null; queued: number | null; poolWaiting: number | null; up: boolean }>;
+  services: Record<string, { cpuPct: number | null; rssMb: number | null; inflight: number | null; queued: number | null; poolWaiting: number | null; outboxPending: number | null; up: boolean }>;
 }
 
 export class Sampler {
@@ -117,6 +117,8 @@ export class Sampler {
         rssMb: s ? round((get(s, 'sga_process_resident_memory_bytes') ?? 0) / 1048576) : null,
         inflight: s ? get(s, 'sga_http_inflight_requests') : null,
         queued: s ? get(s, 'sga_queue_waiting_requests') : null,
+        outboxPending: s?.get(`sga_outbox_pending_events{service="${name}"}`)
+          ?? (s ? [...s].find(([key]) => key.startsWith('sga_outbox_pending_events{'))?.[1] : undefined) ?? null,
         poolWaiting: s ? [...s].filter(([k]) => k.startsWith('sga_db_pool_connections') && k.includes('state="waiting"')).reduce((a, [, v]) => a + v, 0) : null,
       };
       if (s) this.prevSvc.set(name, s);

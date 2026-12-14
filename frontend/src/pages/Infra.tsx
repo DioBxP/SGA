@@ -402,7 +402,7 @@ export function MonitoringPage() {
             <Stat icon={AlertOctagon} label="Errores 5xx (último intervalo)" value={fmtNum(p.errors5xx)} tone={p.errors5xx ? 'bad' : 'good'} />
           </div>
           <Card title="Procesos" className="mt-6">
-            <Table head={['Proceso', 'Estado', 'CPU %', 'RAM (MB)', 'En curso', 'En espera', 'Pool BD esperando']}>
+            <Table head={['Proceso', 'Estado', 'CPU %', 'RAM (MB)', 'En curso', 'En espera', 'Pool BD esperando', 'Eventos pendientes de publicación']}>
               {Object.entries(p.services as Record<string, any>).map(([k, s]) => (
                 <tr key={k}>
                   <td className="px-3 py-2 font-medium">{k}</td>
@@ -412,6 +412,7 @@ export function MonitoringPage() {
                   <td className="px-3 py-2 tabular-nums">{fmtNum(s.inflight)}</td>
                   <td className="px-3 py-2 tabular-nums">{fmtNum(s.queued)}</td>
                   <td className="px-3 py-2 tabular-nums">{fmtNum(s.poolWaiting)}</td>
+                  <td className="px-3 py-2 tabular-nums">{fmtNum(s.outboxPending)}</td>
                 </tr>
               ))}
             </Table>

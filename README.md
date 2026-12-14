@@ -11,6 +11,7 @@ Sistema de gestión académica (matrícula, calificaciones, promoción, bienesta
 En el rol **Infraestructura**, abran **Migrar un servicio** para demostrar Gimnasio, **Probar Matrículas** para lanzar la misma carga en dos arquitecturas y **Ver resultados** para consultar la comparación o la evidencia guardada. El resto de funciones técnicas está en **Herramientas avanzadas**.
 
 - [Guía de exposición en tres pasos](docs/guia-exposicion.md)
+- [Demostración de arquitectura, patrones y fallos](docs/defensa/DEMOSTRACION.md)
 - [Preparar Matrículas en un nodo separado](docs/despliegue-servidor.md#prueba-de-matrículas-en-un-nodo-separado)
 
 ## Qué incluye
@@ -35,7 +36,7 @@ cp .env.example .env            # cambie las claves
 docker compose up -d --build
 ```
 
-Abra **http://localhost** e inicie sesión (contraseña `Uleam2027!`):
+Abra **http://localhost** e inicie sesión con una cuenta sintética del laboratorio.
 
 | Usuario | Rol |
 | --- | --- |
@@ -89,3 +90,7 @@ En un laboratorio aislado con datos de demostración, `npm run test:comparison` 
 - [Guía de exposición](docs/guia-exposicion.md)
 - [Lovable y Taurus ("Torollo")](docs/lovable-y-taurus.md)
 - [Fundamentos y referencias](docs/fundamentos.md)
+
+## Línea base y variante por patrón
+
+Abre **Infraestructura → Herramientas avanzadas → Implementación e impacto → Cuatro patrones a prueba**. La [guía de defensa](docs/defensa/README.md) enlaza los diagramas, los ADR, las 24 corridas y el anexo para exponer.

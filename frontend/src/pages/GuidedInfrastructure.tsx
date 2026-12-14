@@ -5,6 +5,7 @@ import { api } from '@/lib/api';
 import { Alert, Badge, Button, Card, ErrorAlert, Field, PageHeader, Spinner, Table, inputCls, useLoad, usePoll } from '@/components/ui';
 import { ARCHITECTURE_LABEL, ARCHIVED_RESULTS, downloadLabResult, type ComparisonRun, type LabArchitecture } from '@/lib/lab-results';
 import { fmtDateTime, fmtNum } from '@/lib/utils';
+import { DefenseEvidence } from '@/pages/DefenseEvidence';
 
 const EVIDENCE = 'https://github.com/DioBxP/SGA/blob/main/docs/evidencia';
 const NEXT_LINK = 'inline-flex min-h-10 items-center gap-2 rounded-lg bg-uleam-700 px-4 py-2 text-sm font-semibold text-white hover:bg-uleam-800';
@@ -252,7 +253,7 @@ const RESULT_COLUMNS = ['Usuarios', 'Arquitectura', 'p95 del cliente', 'Errores 
 
 function ArchivedComparison() {
   return (
-    <Card title="Evidencia guardada" subtitle="Corridas con el motor nativo, en un equipo de 2 vCPU y 7 GB de RAM compartido con los servicios.">
+    <Card title="Comparación histórica de Matrículas" subtitle="Corridas con el motor nativo, en un equipo de 2 vCPU y 7 GB de RAM compartido con los servicios.">
       <Table head={RESULT_COLUMNS}>
         {ARCHIVED_RESULTS.map((run) => (
           <tr key={run.file}>
@@ -364,7 +365,7 @@ export function LabResultsPage() {
           </div>
           <ErrorAlert error={history.error} />
         </Card>
-        {selected === 'archivo' ? <ArchivedComparison /> : <RecordedComparison key={selected} id={selected} />}
+        {selected === 'archivo' ? <><DefenseEvidence /><ArchivedComparison /></> : <RecordedComparison key={selected} id={selected} />}
         <Card title="Cómo leer la comparación">
           <dl className="grid gap-4 text-sm sm:grid-cols-3">
             <div>

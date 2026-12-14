@@ -201,6 +201,10 @@ admin.post('/routes/:domain/migrate', wrap(async (req) => {
   const run = (await pool.query(`INSERT INTO migration_runs (domain, kind, status) VALUES ($1,'migrate','EN_CURSO') RETURNING id`, [d])).rows[0].id;
   const actor = (req as any).user.username;
   try {
+    const instanceHealth = await Promise.all(SERVICE_URLS[d].map(probe));
+    if (!instanceHealth.some(({ status }) => status === 'UP')) {
+      throw fail(503, 'DESTINO_NO_LISTO', 'El servicio nuevo debe estar listo antes de migrar el dominio');
+    }
     const t0 = Date.now();
     const report = await db.migrateDomain(d);
     const verification = await db.verifyDomain(d);
@@ -264,22 +268,23 @@ admin.post('/routes/:domain/verify', wrap(async (req) => {
 admin.get('/route-events', wrap(async () => ({ items: (await pool.query('SELECT * FROM route_events ORDER BY id DESC LIMIT 200')).rows })));
 admin.get('/migrations', wrap(async () => ({ items: (await pool.query('SELECT * FROM migration_runs ORDER BY id DESC LIMIT 100')).rows })));
 
+async function probe(url: string) {
+  const ac = new AbortController();
+  const t = setTimeout(() => ac.abort(), 1500);
+  const t0 = Date.now();
+  try {
+    const r = await fetch(`${url}/health/ready`, { signal: ac.signal });
+    const body: any = await r.json().catch(() => ({}));
+    return { url, status: r.ok ? 'UP' : 'DEGRADED', ms: Date.now() - t0, checks: body.checks ?? null };
+  } catch {
+    return { url, status: 'DOWN', ms: Date.now() - t0, checks: null };
+  } finally {
+    clearTimeout(t);
+  }
+}
+
 /** Estado en vivo de cada destino (para la vista de arquitectura y simulación de fallos). */
 admin.get('/health', wrap(async () => {
-  const probe = async (url: string) => {
-    const ac = new AbortController();
-    const t = setTimeout(() => ac.abort(), 1500);
-    const t0 = Date.now();
-    try {
-      const r = await fetch(`${url}/health/ready`, { signal: ac.signal });
-      const body: any = await r.json().catch(() => ({}));
-      return { url, status: r.ok ? 'UP' : 'DEGRADED', ms: Date.now() - t0, checks: body.checks ?? null };
-    } catch {
-      return { url, status: 'DOWN', ms: Date.now() - t0, checks: null };
-    } finally {
-      clearTimeout(t);
-    }
-  };
   const legacy = await probe(LEGACY_URL);
   const services = await Promise.all(DOMAINS.map(async (d) => ({ domain: d, target: routes[d].target, instances: await Promise.all(SERVICE_URLS[d].map(probe)) })));
   return { legacy, services, redis: redis.status === 'ready' ? 'UP' : 'DOWN' };

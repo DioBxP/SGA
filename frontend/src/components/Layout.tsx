@@ -65,6 +65,7 @@ const NAV: Record<string, Section[]> = {
         { to: '/monitoreo', label: 'Monitoreo', icon: Activity },
         { to: '/fallos', label: 'Simulación de fallos', icon: Zap },
       ] : []),
+      { to: '/implementacion', label: 'Implementación e impacto', icon: ClipboardList },
       { to: '/eventos', label: 'Eventos y auditoría', icon: History },
       { to: '/seguridad', label: 'Seguridad y sesiones', icon: ShieldCheck },
     ] },
