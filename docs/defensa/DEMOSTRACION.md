@@ -66,3 +66,14 @@ En Docker o en **Simulación de fallos**, comprueba el estado antes y después d
 - [Diagramas y resultados](../../frontend/public/Patrones_SGA.html)
 - [Cuatro ADR](ADR_patrones_E5.md)
 - [Observaciones por solicitud](../evidencia/experimentos-e5/resultados_E5_patrones_actualizados.json)
+
+
+### Cómo explicar el apagado de Estudiantes
+
+1. En **Arquitectura en vivo**, selecciona Estudiantes. Anota qué destino recibe el tráfico y cuántas instancias están disponibles. Se actualiza cada cuatro segundos.
+2. Con una sesión de estudiante, abre **Mi panel** y localiza carrera, semestre y código. El saludo puede proceder de la sesión.
+3. En el laboratorio local, usa **Simulación de fallos** para detener únicamente `sga-students`. Recarga el perfil y consulta `up{job="sga-services",instance="students:3002"}` en Prometheus.
+4. Inicia el mismo servicio y espera hasta que el SGA indique UP y la serie vuelva a 1. Verifica el perfil. Detener e iniciar conservan la conexión de red. Aislar y reconectar son otro experimento.
+5. En [el diagrama interactivo](../../frontend/public/Patrones_SGA.html#ruta) alterna el destino y el estado del componente. Esta simulación no cambia rutas ni contenedores.
+
+En la comprobación del 17 de diciembre de 2026, el monolito atendía los diez dominios. Tras detener el servicio de Estudiantes, el código y el semestre se conservaron al recargar. Tras iniciarlo se recuperaron los 12 objetivos del grupo sga-services. Con la ruta migrada se espera que la consulta al perfil falle mientras no exista una instancia disponible. Este segundo caso es una predicción del diseño. El gateway mantiene la ruta hasta que se cambie expresamente.

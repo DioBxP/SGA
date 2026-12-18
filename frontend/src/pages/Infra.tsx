@@ -11,6 +11,7 @@ const PHASE_NAMES: Record<number, string> = { 2: 'Fase 2 · baja criticidad', 3:
 
 // ------------------------------------------------------------------------------------- Arquitectura en vivo
 export function ArchitecturePage() {
+  const [focus, setFocus] = useState('students');
   const routes = useLoad(() => api.get('/admin/routes'));
   const health = useLoad(() => api.get('/admin/health'));
   const refresh = useCallback(() => { void routes.reload(); void health.reload(); }, [routes.reload, health.reload]);
@@ -34,6 +35,12 @@ export function ArchitecturePage() {
     return { up, total: inst.length };
   };
   const legacyUp = health.data?.legacy?.status === 'UP';
+  const selected = items.find((r: any) => r.domain === focus);
+  const pool = status(focus);
+  const viaLegacy = selected?.target === 'legacy';
+  const available = viaLegacy ? legacyUp : pool.up > 0;
+  const unknown = Boolean(routes.error || health.error || (viaLegacy ? !health.data.legacy : !pool.total));
+  const readiness = !pool.total ? 'Sin lectura' : !pool.up ? 'DOWN' : pool.up < pool.total ? 'Parcial' : 'UP';
   return (
     <>
       {header}
@@ -44,6 +51,33 @@ export function ArchitecturePage() {
         <Stat icon={Database} label="Redis" value={health.data?.redis ?? '—'} tone={health.data?.redis === 'UP' ? 'good' : 'bad'} />
         <Stat icon={Layers} label="Instancias de Matrículas activas" value={`${status('enrollment').up} / ${status('enrollment').total}`} />
       </div>
+      <Card title="¿Qué ruta recibe la solicitud?">
+        <div className="mb-3 flex flex-wrap items-center gap-3">
+          <label htmlFor="route-focus" className="text-sm font-semibold">Dominio</label>
+          <select id="route-focus" className="rounded-lg border bg-white px-3 py-2" value={focus} onChange={e => setFocus(e.target.value)}>
+            {items.map((r: any) => <option key={r.domain} value={r.domain}>{r.label}</option>)}
+          </select>
+          <a className="text-sm underline" href="/Patrones_SGA.html" target="_blank" rel="noreferrer">Comparar los cuatro patrones</a>
+        </div>
+        <div aria-live="polite" className="mb-5 text-sm">
+          {!selected || unknown ? <p>Sin lectura actual de la ruta. Revise el estado de los servicios.</p> : <>
+            <div className="grid gap-2 sm:grid-cols-3">
+              <div className="rounded-lg bg-slate-100 p-3">API Gateway → <b>{selected.label}</b></div>
+              <div className={cn('rounded-lg border p-3', viaLegacy ? 'border-blue-500' : 'border-dashed')}>
+                Monolito · {legacyUp ? 'UP' : 'DOWN'}<br />{viaLegacy ? 'Recibe la solicitud' : 'Fuera de la ruta'}
+              </div>
+              <div className={cn('rounded-lg border p-3', viaLegacy ? 'border-dashed' : 'border-blue-500', pool.total && !pool.up ? 'bg-red-50 text-red-900' : 'bg-slate-50')}>
+                Servicio · {readiness} ({pool.up}/{pool.total})<br />{viaLegacy ? 'Fuera de la ruta' : 'Recibe la solicitud'}
+              </div>
+            </div>
+            <p className="mt-2">{!available
+              ? 'Destino sin instancias disponibles. El gateway conserva la ruta y la consulta puede fallar.'
+              : viaLegacy ? 'El monolito atiende este dominio aunque el servicio nuevo esté detenido.'
+              : 'La ruta nueva tiene capacidad disponible. Compruebe la operación y sus dependencias en el portal.'}</p>
+            {focus === 'students' && <p>Compruebe carrera, semestre y código en Mi panel después de recargar. El saludo puede venir de la sesión.</p>}
+          </>}
+        </div>
+      </Card>
       <Card title="Diagrama del sistema">
         <div className="overflow-x-auto">
           <div className="min-w-[760px]">
